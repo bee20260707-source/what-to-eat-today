@@ -11,5 +11,7 @@ test("exports the lunch decision tool as a static page", async () => {
   assert.match(html, /少油、少盐、不辣/);
   assert.match(html, /点外卖/);
   assert.match(html, /自己做/);
+  assert.match(html, /意见反馈/);
+  assert.match(html, /https:\/\/docs\.qq\.com\/form\/page\/DTEJjS0NRQWp6ZnZV/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Starter Project/i);
 });

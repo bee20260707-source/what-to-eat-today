@@ -2,6 +2,21 @@ export type MealFilter = "any" | "delivery" | "cook";
 export type CookingMethod = "蒸" | "煮" | "烤";
 export type NutritionGoal = "daily" | "muscle" | "fat_loss";
 export type MealTime = "breakfast" | "lunch" | "dinner";
+export type AvoidedIngredient =
+  | "鸡肉"
+  | "牛肉"
+  | "猪肉"
+  | "海鲜"
+  | "虾"
+  | "鱼类"
+  | "贝类"
+  | "鸡蛋"
+  | "豆制品"
+  | "花生"
+  | "坚果"
+  | "牛奶"
+  | "麸质"
+  | "芝麻";
 
 type BaseMeal = {
   id: string;
@@ -253,7 +268,7 @@ const lightMains = [
 const lightSides = [
   "菜心", "西兰花", "生菜", "娃娃菜", "菠菜", "油麦菜", "西葫芦", "芦笋",
   "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药", "玉米", "香菇",
-  "白玉菇", "花椰菜", "番薯叶", "小白菜", "番茄", "彩椒",
+  "白玉菇", "花椰菜", "番薯叶", "小白菜", "番茄", "菜花",
 ] as const;
 
 deliveryMeals.push(
@@ -452,9 +467,9 @@ export const cookMeals: CookMeal[] = [
     reason: "豆腐和多种蔬菜组成轻盈的一盘，调味简单也有丰富口感。",
     tags: ["植物蛋白", "多蔬菜", "轻盈"],
     time: "30 分钟",
-    ingredients: ["老豆腐", "彩椒", "西葫芦", "芝麻"],
+    ingredients: ["老豆腐", "胡萝卜", "西葫芦", "芝麻"],
     steps: [
-      "空气炸锅预热至 180℃，豆腐和彩椒、西葫芦切块。",
+      "空气炸锅预热至 180℃，豆腐、胡萝卜和西葫芦切块。",
       "所有食材放入炸篮，刷极薄一层油并撒少量盐。",
       "空气炸约 12 至 15 分钟，中途翻面一次。",
       "出炉后撒少量芝麻，配米饭食用。",
@@ -518,10 +533,10 @@ const extraCookMeals: Array<[string, CookingMethod, string[]]> = [
   ["烤鲈鱼配西葫芦", "烤", ["鲈鱼柳", "西葫芦", "姜", "香草"]],
   ["烤南瓜鸡蛋盅", "烤", ["南瓜", "鸡蛋", "西兰花", "黑胡椒"]],
   ["烤口蘑鸡肉", "烤", ["鸡胸肉", "口蘑", "芦笋", "香草"]],
-  ["烤茄子豆腐", "烤", ["茄子", "老豆腐", "彩椒", "芝麻"]],
+  ["烤茄子豆腐", "烤", ["茄子", "老豆腐", "胡萝卜", "芝麻"]],
   ["烤三文鱼配菜花", "烤", ["三文鱼", "菜花", "柠檬皮", "黑胡椒"]],
   ["烤牛肉配芦笋", "烤", ["瘦牛肉", "芦笋", "口蘑", "黑胡椒"]],
-  ["烤鸡肉彩椒", "烤", ["鸡胸肉", "彩椒", "西葫芦", "香草"]],
+  ["烤鸡肉胡萝卜", "烤", ["鸡胸肉", "胡萝卜", "西葫芦", "香草"]],
   ["烤蘑菇豆腐", "烤", ["老豆腐", "口蘑", "西兰花", "芝麻"]],
   ["烤玉米鸡腿", "烤", ["去皮鸡腿", "玉米", "胡萝卜", "迷迭香"]],
   ["烤虾仁南瓜", "烤", ["鲜虾仁", "南瓜", "西兰花", "黑胡椒"]],
@@ -629,6 +644,16 @@ const breakfastCookMeals: Array<[string, CookingMethod, string[]]> = [
   ["蒸南瓜配鸡蛋", "蒸", ["南瓜", "鸡蛋", "牛奶", "小番茄"]],
   ["豆腐青菜汤", "煮", ["嫩豆腐", "青菜", "鸡蛋", "小葱"]],
   ["燕麦鸡蛋羹", "蒸", ["燕麦", "鸡蛋", "牛奶", "小葱"]],
+  ["红薯小米粥", "煮", ["小米", "红薯", "清水", "小葱"]],
+  ["南瓜小米粥", "煮", ["小米", "南瓜", "清水", "小葱"]],
+  ["山药燕麦粥", "煮", ["燕麦", "山药", "清水", "小葱"]],
+  ["玉米无糖豆浆", "煮", ["玉米", "无糖豆浆", "全麦面包", "生菜"]],
+  ["蒸红薯配豆浆", "蒸", ["红薯", "无糖豆浆", "小番茄", "生菜"]],
+  ["蒸紫薯配豆浆", "蒸", ["紫薯", "无糖豆浆", "小番茄", "生菜"]],
+  ["青菜豆腐汤面", "煮", ["挂面", "嫩豆腐", "青菜", "小葱"]],
+  ["白粥配青菜", "煮", ["大米", "青菜", "香菇", "小葱"]],
+  ["燕麦豆浆粥", "煮", ["燕麦", "无糖豆浆", "南瓜", "清水"]],
+  ["玉米山药粥", "煮", ["玉米", "山药", "小米", "清水"]],
 ];
 
 cookMeals.push(
@@ -650,12 +675,203 @@ cookMeals.push(
   })),
 );
 
+const deliveryMenuMains = [
+  "清炒鸡肉", "清炒牛肉", "清炒虾仁", "清炒番茄鸡蛋", "清炒肉末",
+  "清炒豆腐", "清炒瘦肉", "清炒玉米鸡肉", "少油炒鲈鱼", "清炒牛肉片",
+  "清炒丝瓜鸡蛋", "清炒山药肉片", "清炒海带豆腐", "清炒带子", "清炒鱿鱼",
+  "清炒南瓜鸡肉", "清炒鱼片", "清炒莲藕肉片", "清炒芦笋牛肉", "清炒番茄虾仁",
+] as const;
+
+const deliveryMenuSides = [
+  "菜心", "西兰花", "生菜", "小白菜", "娃娃菜", "菠菜", "油麦菜", "芦笋",
+  "西葫芦", "花椰菜", "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药",
+  "玉米", "香菇", "白玉菇", "番茄",
+] as const;
+
+deliveryMeals.push(
+  ...deliveryMenuMains.flatMap((main, mainIndex) =>
+    deliveryMenuSides.map((side, sideIndex) => ({
+      id: `delivery-expanded-${mainIndex + 1}-${sideIndex + 1}`,
+      mode: "delivery" as const,
+      name: `${main}配${side}饭`,
+      subtitle: "少油快炒，也能吃得舒服",
+      reason: "以少油快炒为主，保留主菜和时蔬的口感，搭配成一餐。",
+      tags: ["少油炒菜", "少盐", "不辣"],
+      time: "30 分钟",
+      format: "少油炒菜套餐",
+      orderExtra: "少油少盐快炒，不要辣椒，酱汁少放，配白米饭。",
+    })),
+  ),
+);
+
+const cookingMenuMains = [
+  "鲈鱼", "鳕鱼", "鲳鱼", "鸡胸肉", "去皮鸡腿", "瘦牛肉", "瘦肉片",
+  "鲜虾仁", "无刺鱼片", "嫩豆腐", "老豆腐", "鸡蛋", "瘦肉末", "鸡肉丸",
+  "牛肉丸", "冬菇鸡肉", "番茄鸡蛋", "玉米鸡肉", "山药肉饼", "海带豆腐",
+  "丝瓜鸡蛋", "南瓜鸡肉", "萝卜牛肉", "清蒸带子", "白灼鱿鱼", "三文鱼",
+  "猪肝", "香菇鸡肉", "莲藕瘦肉", "白玉菇豆腐", "西兰花虾仁", "菜心牛肉",
+  "娃娃菜鱼片", "花椰菜鸡蛋", "芦笋鸡肉",
+] as const;
+
+const cookingMenuSides = [
+  "菜心", "西兰花", "生菜", "小白菜", "娃娃菜", "菠菜", "油麦菜", "芦笋",
+  "西葫芦", "花椰菜", "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药",
+  "玉米", "香菇", "白玉菇", "番茄", "菜花", "茄子", "莲藕", "海带",
+  "大白菜", "苋菜", "番薯叶", "芥蓝", "荷兰豆", "秋葵", "苦瓜", "黄瓜",
+  "洋葱", "土豆", "红薯", "紫薯", "豆苗", "芹菜", "西芹", "小油菜",
+] as const;
+
+cookMeals.push(
+  ...cookingMenuMains.flatMap((main, mainIndex) =>
+    cookingMenuSides.map((side, sideIndex) => {
+      const method: CookingMethod = ["蒸", "煮", "烤"][(mainIndex + sideIndex) % 3] as CookingMethod;
+      return {
+        id: `cook-expanded-${mainIndex + 1}-${sideIndex + 1}`,
+        mode: "cook" as const,
+        method,
+        name: `${method}${main}配${side}`,
+        subtitle: "家常食材，清淡也有变化",
+        reason: "以蒸、煮或空气炸锅减少用油，用姜、葱和香草提味，适合日常在家开饭。",
+        tags: [method, "少油", "不辣"],
+        time: method === "煮" ? "25 分钟" : "20 分钟",
+        ingredients: [main, side, "姜", "米饭"],
+        steps: [
+          `将${main}和${side}洗净，处理成适合烹调的大小。`,
+          method === "蒸"
+            ? "蒸锅水烧开后入锅，蒸至食材完全熟透。"
+            : method === "煮"
+              ? "清水煮开后放入食材，煮至完全熟透。"
+              : "空气炸锅预热至 180℃，食材放入炸篮。",
+          method === "烤" ? "空气炸约 12 至 15 分钟，至食材熟透。" : "出锅前只加少量盐调味。",
+          "配热米饭食用。",
+        ],
+      };
+    }),
+  ),
+);
+
+const commonDeliveryMeals: Array<[string, string, string, string]> = [
+  ["螺蛳粉", "粉面", "经典街头味，偶尔换换口味", "不要辣油和酸笋，腐竹、花生另装，汤底少盐。"],
+  ["烧烤拼盘配饭", "烧烤套餐", "肉菜都有，适合想吃点香口的日子", "选鸡肉、鱼豆腐和蔬菜，少刷油，不要辣椒和甜辣酱。"],
+  ["干炒牛河", "炒粉", "镬气十足的经典广式选择", "少油少盐，不加辣椒，牛肉选瘦些，配一份青菜。"],
+  ["鸡肉炒河粉", "炒粉", "河粉软滑，鸡肉和时蔬更耐饱", "少油少盐，不加辣椒，酱油少放。"],
+  ["虾仁炒米粉", "炒粉", "鲜虾和米粉搭配，口感更轻", "少油少盐，不加辣椒，虾仁和蔬菜多一些。"],
+  ["瘦肉炒米粉", "炒粉", "家常炒粉，配菜多一些更平衡", "少油少盐，不加辣椒，少放酱油。"],
+  ["鸡丝炒面", "炒面", "面条有香气，也能搭配不少蔬菜", "少油少盐，不加辣椒，鸡丝和青菜加量。"],
+  ["牛肉炒面", "炒面", "牛肉与面条组合，适合想吃得扎实", "少油少盐，不加辣椒，酱汁少放。"],
+  ["时蔬炒饭", "炒饭", "简单熟悉，蔬菜让口感不单调", "少油少盐，不加辣椒，少放火腿和腊味。"],
+  ["鸡肉蛋炒饭", "炒饭", "蛋香和鸡肉让炒饭更有满足感", "少油少盐，不加辣椒，鸡肉选去皮部位。"],
+  ["虾仁蛋炒饭", "炒饭", "鲜虾蛋炒饭，偶尔吃也很合适", "少油少盐，不加辣椒，蔬菜加一份。"],
+  ["烤鸡翅配时蔬", "烧烤套餐", "烤香明显，但可以少酱更清爽", "少刷油，不要辣椒和蜜汁，酱料另外装。"],
+  ["烤鱼柳配蔬菜", "烧烤套餐", "鱼肉鲜嫩，配菜一起烤更轻盈", "不要辣椒和重口酱，少刷油，酱料分开。"],
+  ["烤茄子豆腐拼盘", "烧烤套餐", "植物蛋白和蔬菜的烧烤组合", "不要蒜蓉辣椒，少刷油，酱料另装。"],
+  ["韩式拌饭", "拌饭", "米饭、肉蛋和蔬菜一碗配齐", "不加辣酱，少放芝麻油，酱料分开。"],
+  ["日式照烧鸡饭", "盖饭", "甜咸风味的常见盖饭选择", "照烧汁减半或另装，鸡肉去皮，配青菜。"],
+];
+
+deliveryMeals.push(
+  ...commonDeliveryMeals.map(([name, format, subtitle, orderExtra], index) => ({
+    id: `delivery-common-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle,
+    reason: "常见外卖也可以通过下单备注调整为更适合自己的口味。",
+    tags: ["常见外卖", "可备注", "不辣"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const shenzhenDeliveryMeals: Array<[string, string, string, string]> = [
+  ["深圳烧鸭饭", "烧腊饭", "深圳常见的广式工作餐", "烧鸭去皮或少皮，卤汁另装，配双份青菜。"],
+  ["烧腊双拼饭", "烧腊饭", "烧味配饭，午餐选择很常见", "选瘦叉烧或白切鸡，少酱汁，不要辣椒，配青菜。"],
+  ["潮汕牛肉丸汤粉", "潮汕汤粉", "牛肉丸弹牙，清汤更适合外卖", "清汤少盐，不加辣油和沙茶，牛肉丸原味。"],
+  ["潮汕牛肉粿条汤", "潮汕汤粉", "深圳常见的潮汕口味热汤粉", "清汤少盐，不加辣油，沙茶酱另外装。"],
+  ["潮汕卤鹅饭", "潮汕饭", "潮汕风味在深圳很常见", "卤鹅选瘦些的部位，卤汁少放，配白灼青菜。"],
+  ["椰子鸡单人套餐", "汤锅套餐", "清润鸡汤是深圳常见选择", "原味汤底，鸡肉去皮，蘸料少量且不要辣椒。"],
+  ["鲜虾砂锅粥", "砂锅粥", "热乎的潮汕砂锅粥适合晚餐", "少盐，不加胡椒和辣椒，虾皮或油条不要。"],
+  ["鱼片砂锅粥", "砂锅粥", "鱼片与米粥搭配，口感温和", "少盐，不加胡椒和辣椒，姜丝少量即可。"],
+  ["广式虾饺烧卖拼盘", "早茶点心", "早茶点心也是深圳外卖常见品类", "酱油和辣椒酱另装，蒸点趁热食用。"],
+  ["广式蒸排骨饭", "粤式蒸饭", "广式蒸菜配饭，适合工作日", "少油少盐，不加豆豉辣椒，配原味青菜。"],
+  ["清汤潮汕牛肉火锅单人餐", "火锅套餐", "清汤突出牛肉本味，适合一人份", "清汤底少盐，不要辣椒，沙茶酱另外装。"],
+  ["姜葱炒花蟹配饭", "海鲜套餐", "姜葱海鲜是深圳常见本地风味", "少油少盐，不加辣椒，姜葱酱汁少放。"],
+];
+
+deliveryMeals.push(
+  ...shenzhenDeliveryMeals.map(([name, format, subtitle, orderExtra], index) => ({
+    id: `delivery-shenzhen-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle,
+    reason: "参考深圳公开外卖榜单与本地常见餐饮品类补充，具体门店热度会随位置和时间变化。",
+    tags: ["深圳外卖", "本地常见", "可备注"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const deliveryExpandedStyles = ["少油清炒", "姜葱快炒", "菌菇小炒", "家常小炒", "时蔬小炒"] as const;
+
+deliveryMeals.push(
+  ...deliveryExpandedStyles.flatMap((style, styleIndex) =>
+    deliveryMenuMains.flatMap((main, mainIndex) =>
+      deliveryMenuSides.map((side, sideIndex) => ({
+        id: `delivery-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
+        mode: "delivery" as const,
+        name: `${style}${main}配${side}饭`,
+        subtitle: "常见小炒，也能按口味轻松备注",
+        reason: "用不同的小炒搭配扩展外卖选择，主菜、时蔬和米饭组成完整一餐。",
+        tags: ["外卖小炒", "少油", "不辣"],
+        time: "30 分钟",
+        format: "小炒套餐",
+        orderExtra: "少油少盐快炒，不要辣椒，酱汁少放，配白米饭。",
+      })),
+    ),
+  ),
+);
+
+const cookingExpandedStyles = ["姜葱", "香草", "菌菇"] as const;
+
+cookMeals.push(
+  ...cookingExpandedStyles.flatMap((style, styleIndex) =>
+    cookingMenuMains.flatMap((main, mainIndex) =>
+      cookingMenuSides.map((side, sideIndex) => {
+        const method: CookingMethod = ["蒸", "煮", "烤"][(styleIndex + mainIndex + sideIndex) % 3] as CookingMethod;
+        return {
+          id: `cook-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
+          mode: "cook" as const,
+          method,
+          name: `${style}${method}${main}配${side}`,
+          subtitle: "家常食材，换个做法就有新选择",
+          reason: "以蒸、煮或空气炸锅为主，用姜葱、香草或菌菇增加香气，保持少油不辣。",
+          tags: [method, style, "少油"],
+          time: method === "煮" ? "25 分钟" : "20 分钟",
+          ingredients: [main, side, style, "米饭"],
+          steps: [
+            `将${main}和${side}洗净，${style}处理好备用。`,
+            method === "蒸"
+              ? "蒸锅水烧开后入锅，蒸至食材完全熟透。"
+              : method === "煮"
+                ? "清水煮开后放入食材，煮至完全熟透。"
+                : "空气炸锅预热至 180℃，食材放入炸篮。",
+            method === "烤" ? "空气炸约 12 至 15 分钟，至食材熟透。" : "出锅前只加少量盐调味。",
+            "配热米饭食用。",
+          ],
+        };
+      }),
+    ),
+  ),
+);
+
 export function pickMeal(
   filter: MealFilter,
   previousId?: string,
   random: () => number = Math.random,
   goal: NutritionGoal = "daily",
   mealTime: MealTime = "lunch",
+  avoidedIngredient?: AvoidedIngredient,
 ): Meal {
   const mode =
     filter === "any" ? (random() < 0.5 ? "delivery" : "cook") : filter;
@@ -663,12 +879,37 @@ export function pickMeal(
   const mealTimePool = source.filter((meal) => matchesMealTime(meal, mealTime));
   const timeCandidates = mealTimePool.length ? mealTimePool : source;
   const goalPool = timeCandidates.filter((meal) => matchesGoal(meal, goal));
-  const candidates = goalPool.length ? goalPool : timeCandidates;
+  const goalCandidates = goalPool.length ? goalPool : timeCandidates;
+  const candidates = avoidedIngredient
+    ? goalCandidates.filter((meal) => !containsIngredient(meal, avoidedIngredient))
+    : goalCandidates;
   const available = candidates.filter((meal) => meal.id !== previousId);
   const pool = available.length ? available : candidates;
   const index = Math.min(Math.floor(random() * pool.length), pool.length - 1);
 
   return pool[index];
+}
+
+function containsIngredient(meal: Meal, ingredient: AvoidedIngredient): boolean {
+  const text = `${meal.name} ${meal.tags.join(" ")} ${meal.reason} ${meal.mode === "cook" ? meal.ingredients.join(" ") : meal.orderExtra}`;
+  const patterns: Record<AvoidedIngredient, RegExp> = {
+    鸡肉: /鸡(?!蛋)/,
+    牛肉: /牛/,
+    猪肉: /瘦肉|肉末|肉饼|排骨|猪肝/,
+    海鲜: /鱼|虾|带子|鱿鱼|海鲜/,
+    虾: /虾/,
+    鱼类: /鱼/,
+    贝类: /带子|贝|蚝/,
+    鸡蛋: /鸡蛋|水蛋|蒸蛋|蛋花|蛋羹/,
+    豆制品: /豆腐|豆浆|大豆|酱油/,
+    花生: /花生/,
+    坚果: /坚果|核桃|杏仁|腰果/,
+    牛奶: /牛奶|奶酪|酸奶/,
+    麸质: /面|粉|肠粉|燕麦/,
+    芝麻: /芝麻/,
+  };
+
+  return patterns[ingredient].test(text);
 }
 
 function matchesMealTime(meal: Meal, mealTime: MealTime): boolean {

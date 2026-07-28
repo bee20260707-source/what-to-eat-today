@@ -18,16 +18,27 @@ async function loadMenuModule() {
   return import(`data:text/javascript;base64,${encoded}`);
 }
 
-test("contains more than 1,000 built-in choices", async () => {
+test("contains 3,000 delivery and 5,000 cooking choices", async () => {
   const { deliveryMeals, cookMeals } = await loadMenuModule();
 
-  assert.ok(deliveryMeals.length >= 500);
-  assert.ok(cookMeals.length >= 500);
-  assert.ok([...deliveryMeals, ...cookMeals].length >= 1_000);
+  assert.ok(deliveryMeals.length >= 3_000);
+  assert.ok(cookMeals.length >= 5_000);
+  assert.ok([...deliveryMeals, ...cookMeals].length >= 8_000);
   assert.equal(
     new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size,
     deliveryMeals.length + cookMeals.length,
   );
+});
+
+test("includes common delivery options", async () => {
+  const { deliveryMeals } = await loadMenuModule();
+  const names = new Set(deliveryMeals.map((meal) => meal.name));
+
+  assert.ok(names.has("螺蛳粉"));
+  assert.ok(names.has("烧烤拼盘配饭"));
+  assert.ok(names.has("干炒牛河"));
+  assert.ok(names.has("潮汕牛肉丸汤粉"));
+  assert.ok(names.has("椰子鸡单人套餐"));
 });
 
 test("cooking choices only use the allowed methods", async () => {
@@ -56,7 +67,8 @@ test("picking respects mode and avoids an immediate repeat", async () => {
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "delivery");
   values = [0.8, 0];
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "cook");
-  assert.equal(deliveryMeals.length, cookMeals.length);
+  assert.ok(deliveryMeals.length >= 3_000);
+  assert.ok(cookMeals.length >= 5_000);
 });
 
 test("picking supports muscle gain and fat loss goals", async () => {
@@ -76,6 +88,28 @@ test("breakfast picks from breakfast-friendly choices", async () => {
 
   assert.match(breakfast.id, /^breakfast-/);
   assert.ok(Number.parseInt(breakfast.time, 10) <= 15);
+});
+
+test("egg-free breakfast cooking has multiple choices", async () => {
+  const { pickMeal } = await loadMenuModule();
+  const names = new Set(
+    Array.from({ length: 10 }, (_, index) =>
+      pickMeal("cook", undefined, () => index / 10, "daily", "breakfast", "鸡蛋").name,
+    ),
+  );
+
+  assert.ok(names.size > 1);
+  for (const name of names) assert.doesNotMatch(name, /鸡蛋|水蛋|蒸蛋|蛋花|蛋羹/);
+});
+
+test("picking excludes an avoided ingredient only when one is supplied", async () => {
+  const { pickMeal } = await loadMenuModule();
+  const withoutChicken = pickMeal("delivery", undefined, () => 0, "daily", "lunch", "鸡肉");
+
+  assert.doesNotMatch(withoutChicken.name, /鸡(?!蛋)/);
+
+  const withoutSeafood = pickMeal("cook", undefined, () => 0, "daily", "lunch", "海鲜");
+  assert.doesNotMatch(withoutSeafood.name, /鱼|虾|带子|鱿鱼|海鲜/);
 });
 
 test("every meal has a usable macro estimate", async () => {

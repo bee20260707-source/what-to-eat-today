@@ -7,6 +7,7 @@ import {
   getNutritionEstimate,
   pickMeal,
   type CookMeal,
+  type AvoidedIngredient,
   type Meal,
   type MealFilter,
   type MealTime,
@@ -37,6 +38,11 @@ const MEAL_TIME_COPY: Record<MealTime, { title: string; eyebrow: string }> = {
   dinner: { title: "今天晚上，", eyebrow: "今日晚餐决策器" },
 };
 
+const AVOIDED_INGREDIENTS: AvoidedIngredient[] = [
+  "鸡肉", "牛肉", "猪肉", "海鲜", "虾", "鱼类", "贝类", "鸡蛋", "豆制品",
+  "花生", "坚果", "牛奶", "麸质", "芝麻",
+];
+
 const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
   month: "long",
   day: "numeric",
@@ -44,9 +50,21 @@ const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
 });
 
-function CookingDetails({ meal }: { meal: CookMeal }) {
+function CookingDetails({
+  meal,
+  open,
+  onToggle,
+}: {
+  meal: CookMeal;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}) {
   return (
-    <details className="detail-panel cooking-panel collapsible-panel">
+    <details
+      className="detail-panel cooking-panel collapsible-panel"
+      open={open}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+    >
       <summary className="detail-heading">
         <span>在家开饭</span>
         <div className="cooking-summary-meta">
@@ -90,6 +108,11 @@ export default function Home() {
   const [meal, setMeal] = useState<Meal | null>(null);
   const [copied, setCopied] = useState(false);
   const [today, setToday] = useState("今天");
+  const [nutritionOpen, setNutritionOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [avoidanceEnabled, setAvoidanceEnabled] = useState(false);
+  const [avoidedIngredient, setAvoidedIngredient] = useState<AvoidedIngredient>("海鲜");
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
   const nutrition = meal ? getNutritionEstimate(meal) : null;
 
   useEffect(() => {
@@ -97,7 +120,16 @@ export default function Home() {
   }, []);
 
   function makeDecision() {
-    setMeal((previous) => pickMeal(filter, previous?.id, Math.random, goal, mealTime));
+    setMeal((previous) =>
+      pickMeal(
+        filter,
+        previous?.id,
+        Math.random,
+        goal,
+        mealTime,
+        avoidanceEnabled ? avoidedIngredient : undefined,
+      ),
+    );
     setCopied(false);
   }
 
@@ -163,24 +195,6 @@ export default function Home() {
           </div>
 
           <fieldset>
-            <legend>想吃哪一餐？</legend>
-            <div className="mode-switcher">
-              {MEAL_TIMES.map((item) => (
-                <button
-                  className={mealTime === item.value ? "active" : ""}
-                  key={item.value}
-                  type="button"
-                  aria-pressed={mealTime === item.value}
-                  onClick={() => setMealTime(item.value)}
-                >
-                  <strong>{item.label}</strong>
-                  <span>{item.hint}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="meal-filter-fieldset">
             <legend>今天想怎么吃？</legend>
             <div className="mode-switcher">
               {FILTERS.map((item) => (
@@ -198,23 +212,91 @@ export default function Home() {
             </div>
           </fieldset>
 
-          <fieldset className="goal-fieldset">
-            <legend>这餐的目标？</legend>
-            <div className="mode-switcher">
-              {GOALS.map((item) => (
-                <button
-                  className={goal === item.value ? "active" : ""}
-                  key={item.value}
-                  type="button"
-                  aria-pressed={goal === item.value}
-                  onClick={() => setGoal(item.value)}
-                >
-                  <strong>{item.label}</strong>
-                  <span>{item.hint}</span>
-                </button>
-              ))}
+          <details
+            className="preferences-panel"
+            open={preferencesOpen}
+            onToggle={(event) => setPreferencesOpen(event.currentTarget.open)}
+          >
+            <summary>
+              <strong>更多个性化设置</strong>
+              <span aria-hidden="true" />
+            </summary>
+            <div className="preferences-content">
+              <fieldset className="meal-filter-fieldset">
+                <legend>想吃哪一餐？</legend>
+                <div className="mode-switcher">
+                  {MEAL_TIMES.map((item) => (
+                    <button
+                      className={mealTime === item.value ? "active" : ""}
+                      key={item.value}
+                      type="button"
+                      aria-pressed={mealTime === item.value}
+                      onClick={() => setMealTime(item.value)}
+                    >
+                      <strong>{item.label}</strong>
+                      <span>{item.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="goal-fieldset">
+                <legend>这餐的目标？</legend>
+                <div className="mode-switcher">
+                  {GOALS.map((item) => (
+                    <button
+                      className={goal === item.value ? "active" : ""}
+                      key={item.value}
+                      type="button"
+                      aria-pressed={goal === item.value}
+                      onClick={() => setGoal(item.value)}
+                    >
+                      <strong>{item.label}</strong>
+                      <span>{item.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className={avoidanceEnabled ? "avoidance-control active" : "avoidance-control"}>
+                <div className="avoidance-heading">
+                  <strong>忌口食物</strong>
+                  <button
+                    className={avoidanceEnabled ? "avoidance-switch active" : "avoidance-switch"}
+                    type="button"
+                    role="switch"
+                    aria-checked={avoidanceEnabled}
+                    aria-label="忌口食物"
+                    onClick={() => {
+                      setAvoidanceEnabled((enabled) => !enabled);
+                      setMeal(null);
+                    }}
+                  >
+                    <i aria-hidden="true" />
+                  </button>
+                </div>
+                {avoidanceEnabled && (
+                  <>
+                    <label className="avoidance-select">
+                      <span>不想吃</span>
+                      <select
+                        value={avoidedIngredient}
+                        onChange={(event) => {
+                          setAvoidedIngredient(event.target.value as AvoidedIngredient);
+                          setMeal(null);
+                        }}
+                      >
+                        {AVOIDED_INGREDIENTS.map((ingredient) => (
+                          <option key={ingredient} value={ingredient}>{ingredient}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="avoidance-note">仅按菜谱已知食材筛选；如有严重过敏，请向商家确认交叉接触风险。</p>
+                  </>
+                )}
+              </div>
             </div>
-          </fieldset>
+          </details>
 
           <button className="decision-button" type="button" onClick={makeDecision}>
             <span>{meal ? "换一个答案" : "替我拍板"}</span>
@@ -257,7 +339,11 @@ export default function Home() {
               </div>
 
               {nutrition && (
-                <details className="nutrition-card">
+                <details
+                  className="nutrition-card"
+                  open={nutritionOpen}
+                  onToggle={(event) => setNutritionOpen(event.currentTarget.open)}
+                >
                   <summary>
                     <strong>单份营养估算</strong>
                     <span>点击展开</span>
@@ -292,7 +378,11 @@ export default function Home() {
               )}
 
               {meal.mode === "delivery" ? (
-                <details className="detail-panel delivery-panel collapsible-panel">
+                <details
+                  className="detail-panel delivery-panel collapsible-panel"
+                  open={detailsOpen}
+                  onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+                >
                   <summary className="detail-heading">
                     <span>下单这样选</span>
                     <div className="cooking-summary-meta">
@@ -314,7 +404,11 @@ export default function Home() {
                   </div>
                 </details>
               ) : (
-                <CookingDetails meal={meal} />
+                <CookingDetails
+                  meal={meal}
+                  open={detailsOpen}
+                  onToggle={setDetailsOpen}
+                />
               )}
 
               <button className="reroll-button" type="button" onClick={makeDecision}>
@@ -325,16 +419,18 @@ export default function Home() {
           </article>
         ) : (
           <div className="empty-result" aria-hidden="true">
-            <div className="bowl">
-              <i className="steam steam-one" />
-              <i className="steam steam-two" />
-              <i className="steam steam-three" />
-              <div className="bowl-rim" />
-              <div className="bowl-body" />
-            </div>
-            <div>
-              <span>等你拍板</span>
-              <p>选好方式，今天的午餐答案就会出现在这里。</p>
+            <div className="empty-result-content">
+              <div className="bowl">
+                <i className="steam steam-one" />
+                <i className="steam steam-two" />
+                <i className="steam steam-three" />
+                <div className="bowl-rim" />
+                <div className="bowl-body" />
+              </div>
+              <div className="empty-result-copy">
+                <span>等你拍板</span>
+                <p>选好方式，今天的午餐答案就会出现在这里。</p>
+              </div>
             </div>
           </div>
         )}
@@ -342,7 +438,14 @@ export default function Home() {
 
       <footer>
         <p>好好吃饭，是今天最小也最确定的事。</p>
-        <span>少油 · 少盐 · 不辣</span>
+        <a
+          className="feedback-link"
+          href="https://docs.qq.com/form/page/DTEJjS0NRQWp6ZnZV"
+          target="_blank"
+          rel="noreferrer"
+        >
+          意见反馈
+        </a>
       </footer>
     </main>
   );
