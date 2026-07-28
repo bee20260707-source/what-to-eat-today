@@ -1,0 +1,238 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ORDER_NOTE,
+  pickMeal,
+  type CookMeal,
+  type Meal,
+  type MealFilter,
+} from "./menu-data";
+
+const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
+  { value: "any", label: "都可以", hint: "交给运气" },
+  { value: "delivery", label: "点外卖", hint: "轻松一点" },
+  { value: "cook", label: "自己做", hint: "蒸 · 煮 · 烤" },
+];
+
+const today = new Intl.DateTimeFormat("zh-CN", {
+  month: "long",
+  day: "numeric",
+  weekday: "long",
+  timeZone: "Asia/Shanghai",
+}).format(new Date());
+
+function CookingDetails({ meal }: { meal: CookMeal }) {
+  return (
+    <div className="detail-panel cooking-panel">
+      <div className="detail-heading">
+        <span>在家开饭</span>
+        <strong>{meal.method}</strong>
+      </div>
+
+      <div className="ingredients">
+        <p className="detail-label">准备这些</p>
+        <div className="ingredient-list">
+          {meal.ingredients.map((ingredient) => (
+            <span key={ingredient}>{ingredient}</span>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p className="detail-label">简单做法</p>
+        <ol className="steps">
+          {meal.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
+
+      <p className="seasoning-tip">
+        <span aria-hidden="true">◌</span>
+        盐和酱油都先少放，出锅后尝味再补。
+      </p>
+    </div>
+  );
+}
+
+export default function Home() {
+  const [filter, setFilter] = useState<MealFilter>("any");
+  const [meal, setMeal] = useState<Meal | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  function makeDecision() {
+    setMeal((previous) => pickMeal(filter, previous?.id));
+    setCopied(false);
+  }
+
+  async function copyOrderNote() {
+    try {
+      await navigator.clipboard.writeText(ORDER_NOTE);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <main className="page-shell">
+      <div className="sun-glow" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="今日食乜首页">
+          <span className="brand-mark" aria-hidden="true">
+            <i />
+          </span>
+          <span>今日食乜</span>
+        </a>
+        <p className="date-pill">
+          <span aria-hidden="true">●</span>
+          {today}
+        </p>
+      </header>
+
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <p className="eyebrow">今日午餐决策器</p>
+          <h1>
+            今天中午，
+            <br />
+            吃点<span>舒服的。</span>
+          </h1>
+          <p className="intro">
+            少油、少盐、不过酸甜。每次只给一个答案，
+            <br className="desktop-break" />
+            帮你把午饭这件小事轻轻定下来。
+          </p>
+
+          <div className="taste-card" aria-label="固定口味偏好">
+            <span className="taste-icon" aria-hidden="true">
+              ◒
+            </span>
+            <div>
+              <strong>你的口味</strong>
+              <p>清淡 · 鲜味 · 少负担</p>
+            </div>
+            <span className="cantonese-tag">广东胃友好</span>
+          </div>
+        </div>
+
+        <div className="decision-card">
+          <div className="card-topline">
+            <span>01</span>
+            <i />
+            <p>先选一种方式</p>
+          </div>
+
+          <fieldset>
+            <legend>今天想怎么吃？</legend>
+            <div className="mode-switcher">
+              {FILTERS.map((item) => (
+                <button
+                  className={filter === item.value ? "active" : ""}
+                  key={item.value}
+                  type="button"
+                  aria-pressed={filter === item.value}
+                  onClick={() => setFilter(item.value)}
+                >
+                  <strong>{item.label}</strong>
+                  <span>{item.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <button className="decision-button" type="button" onClick={makeDecision}>
+            <span>{meal ? "换一个答案" : "替我拍板"}</span>
+            <i aria-hidden="true">→</i>
+          </button>
+          <p className="microcopy">
+            <span aria-hidden="true">✦</span>
+            不列清单，只给今天的一个答案
+          </p>
+        </div>
+      </section>
+
+      <section className={`result-section ${meal ? "has-result" : ""}`} aria-live="polite">
+        {meal ? (
+          <article className="result-card" key={meal.id}>
+            <div className="result-aside" aria-hidden="true">
+              <span>今日签</span>
+              <strong>{meal.mode === "delivery" ? "外" : meal.method}</strong>
+              <i />
+              <small>刚刚好</small>
+            </div>
+
+            <div className="result-main">
+              <div className="result-kicker">
+                <span>{meal.mode === "delivery" ? "点外卖" : "自己做"}</span>
+                <p>
+                  <span aria-hidden="true">◷</span>
+                  约 {meal.time}
+                </p>
+              </div>
+
+              <h2>{meal.name}</h2>
+              <p className="meal-subtitle">{meal.subtitle}</p>
+              <p className="meal-reason">{meal.reason}</p>
+
+              <div className="tag-row">
+                {meal.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+
+              {meal.mode === "delivery" ? (
+                <div className="detail-panel delivery-panel">
+                  <div className="detail-heading">
+                    <span>下单这样选</span>
+                    <strong>{meal.format}</strong>
+                  </div>
+                  <p className="order-extra">{meal.orderExtra}</p>
+                  <div className="order-note">
+                    <div>
+                      <p className="detail-label">下单备注</p>
+                      <strong>“{ORDER_NOTE}”</strong>
+                    </div>
+                    <button type="button" onClick={copyOrderNote}>
+                      {copied ? "已复制 ✓" : "复制备注"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <CookingDetails meal={meal} />
+              )}
+
+              <button className="reroll-button" type="button" onClick={makeDecision}>
+                <span aria-hidden="true">↻</span>
+                这个不对胃口，再来一个
+              </button>
+            </div>
+          </article>
+        ) : (
+          <div className="empty-result" aria-hidden="true">
+            <div className="bowl">
+              <i className="steam steam-one" />
+              <i className="steam steam-two" />
+              <i className="steam steam-three" />
+              <div className="bowl-rim" />
+              <div className="bowl-body" />
+            </div>
+            <div>
+              <span>等你拍板</span>
+              <p>选好方式，今天的午餐答案就会出现在这里。</p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <footer>
+        <p>好好吃饭，是今天最小也最确定的事。</p>
+        <span>少油 · 少盐 · 不过酸甜</span>
+      </footer>
+    </main>
+  );
+}
