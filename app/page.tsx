@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ORDER_NOTE,
   pickMeal,
@@ -15,12 +15,12 @@ const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
   { value: "cook", label: "自己做", hint: "蒸 · 煮 · 烤" },
 ];
 
-const today = new Intl.DateTimeFormat("zh-CN", {
+const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
   month: "long",
   day: "numeric",
   weekday: "long",
   timeZone: "Asia/Shanghai",
-}).format(new Date());
+});
 
 function CookingDetails({ meal }: { meal: CookMeal }) {
   return (
@@ -60,6 +60,11 @@ export default function Home() {
   const [filter, setFilter] = useState<MealFilter>("any");
   const [meal, setMeal] = useState<Meal | null>(null);
   const [copied, setCopied] = useState(false);
+  const [today, setToday] = useState("今天");
+
+  useEffect(() => {
+    setToday(dateFormatter.format(new Date()));
+  }, []);
 
   function makeDecision() {
     setMeal((previous) => pickMeal(filter, previous?.id));
