@@ -27,11 +27,15 @@ export type CookMeal = BaseMeal & {
 
 export type Meal = DeliveryMeal | CookMeal;
 
-export type NutritionEstimate = {
+export type NutritionMacros = {
   servingWeight: number;
   protein: number;
   carbs: number;
   fat: number;
+};
+
+export type NutritionEstimate = NutritionMacros & {
+  rice?: NutritionMacros;
 };
 
 export const ORDER_NOTE = "少油少盐，酱汁分开，不要辣";
@@ -687,13 +691,28 @@ function matchesGoal(meal: Meal, goal: NutritionGoal): boolean {
 export function getNutritionEstimate(meal: Meal): NutritionEstimate {
   const text = `${meal.name} ${meal.mode === "cook" ? meal.ingredients.join(" ") : meal.format}`;
   const protein = /鱼|鸡|牛|虾|瘦肉|豆腐|鸡蛋|肉末|带子|鱿鱼/.test(text) ? 35 : 25;
+  let estimate: NutritionMacros;
 
-  if (/粥/.test(text)) return { servingWeight: 500, protein: protein - 5, carbs: 62, fat: 8 };
-  if (/粉|面|肠粉/.test(text)) return { servingWeight: 480, protein, carbs: 68, fat: 10 };
-  if (/三文鱼|排骨|鸡腿/.test(text)) return { servingWeight: 450, protein, carbs: 55, fat: 18 };
-  if (/汤/.test(text)) return { servingWeight: 520, protein, carbs: 52, fat: 9 };
+  if (/粥/.test(text)) estimate = { servingWeight: 500, protein: protein - 5, carbs: 62, fat: 8 };
+  else if (/粉|面|肠粉/.test(text)) estimate = { servingWeight: 480, protein, carbs: 68, fat: 10 };
+  else if (/三文鱼|排骨|鸡腿/.test(text)) estimate = { servingWeight: 450, protein, carbs: 55, fat: 18 };
+  else if (/汤/.test(text)) estimate = { servingWeight: 520, protein, carbs: 52, fat: 9 };
+  else estimate = { servingWeight: 450, protein, carbs: 58, fat: 11 };
 
-  return { servingWeight: 450, protein, carbs: 58, fat: 11 };
+  const includesWhiteRice = meal.mode === "cook"
+    ? meal.ingredients.includes("米饭")
+    : /饭/.test(meal.name) && !/杂粮|藜麦/.test(meal.name);
+
+  if (!includesWhiteRice) return estimate;
+
+  const rice = { servingWeight: 150, protein: 4, carbs: 39, fat: 0.5 };
+  return {
+    servingWeight: estimate.servingWeight - rice.servingWeight,
+    protein: estimate.protein - rice.protein,
+    carbs: estimate.carbs - rice.carbs,
+    fat: estimate.fat - rice.fat,
+    rice,
+  };
 }
 
 const ingredientWeights: Array<[RegExp, number]> = [

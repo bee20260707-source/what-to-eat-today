@@ -254,7 +254,7 @@ export default function Home() {
               {nutrition && (
                 <section className="nutrition-card" aria-label="单份营养估算">
                   <div>
-                    <strong>单份参考：约 {nutrition.servingWeight}g</strong>
+                    <strong>主菜配菜：约 {nutrition.servingWeight}g</strong>
                     <span>按默认食材用量估算</span>
                   </div>
                   <dl>
@@ -262,6 +262,19 @@ export default function Home() {
                     <div><dt>碳水</dt><dd>{nutrition.carbs}g</dd></div>
                     <div><dt>脂肪</dt><dd>{nutrition.fat}g</dd></div>
                   </dl>
+                  {nutrition.rice && (
+                    <div className="nutrition-rice">
+                      <div>
+                        <strong>白米饭：熟重约 {nutrition.rice.servingWeight}g</strong>
+                        <span>已从主菜配菜中单独拆分</span>
+                      </div>
+                      <dl>
+                        <div><dt>蛋白质</dt><dd>{nutrition.rice.protein}g</dd></div>
+                        <div><dt>碳水</dt><dd>{nutrition.rice.carbs}g</dd></div>
+                        <div><dt>脂肪</dt><dd>{nutrition.rice.fat}g</dd></div>
+                      </dl>
+                    </div>
+                  )}
                 </section>
               )}
 

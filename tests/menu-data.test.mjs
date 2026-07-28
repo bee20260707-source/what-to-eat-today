@@ -89,3 +89,16 @@ test("every meal has a usable macro estimate", async () => {
 
   assert.match(getIngredientPortions(cookMeals[0])[0], /\d+g$/);
 });
+
+test("separates default white rice from the main dish estimate", async () => {
+  const { deliveryMeals, getNutritionEstimate } = await loadMenuModule();
+  const riceMeal = deliveryMeals.find((meal) => meal.name.includes("饭"));
+
+  assert.ok(riceMeal);
+  assert.deepEqual(getNutritionEstimate(riceMeal).rice, {
+    servingWeight: 150,
+    protein: 4,
+    carbs: 39,
+    fat: 0.5,
+  });
+});
