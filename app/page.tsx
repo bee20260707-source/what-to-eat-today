@@ -46,35 +46,40 @@ const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
 
 function CookingDetails({ meal }: { meal: CookMeal }) {
   return (
-    <div className="detail-panel cooking-panel">
-      <div className="detail-heading">
+    <details className="detail-panel cooking-panel collapsible-panel">
+      <summary className="detail-heading">
         <span>在家开饭</span>
-        <strong>{meal.method}</strong>
-      </div>
-
-      <div className="ingredients">
-        <p className="detail-label">准备这些</p>
-        <div className="ingredient-list">
-          {getIngredientPortions(meal).map((ingredient) => (
-            <span key={ingredient}>{ingredient}</span>
-          ))}
+        <div className="cooking-summary-meta">
+          <strong>{meal.method}</strong>
+          <span className="collapsible-toggle" aria-hidden="true" />
         </div>
-      </div>
+      </summary>
 
-      <div>
-        <p className="detail-label">简单做法</p>
-        <ol className="steps">
-          {meal.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </div>
+      <div className="cooking-content">
+        <div className="ingredients">
+          <p className="detail-label">准备这些</p>
+          <div className="ingredient-list">
+            {getIngredientPortions(meal).map((ingredient) => (
+              <span key={ingredient}>{ingredient}</span>
+            ))}
+          </div>
+        </div>
 
-      <p className="seasoning-tip">
-        <span aria-hidden="true">◌</span>
-        盐和酱油都先少放，出锅后尝味再补。
-      </p>
-    </div>
+        <div>
+          <p className="detail-label">简单做法</p>
+          <ol className="steps">
+            {meal.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        <p className="seasoning-tip">
+          <span aria-hidden="true">◌</span>
+          盐和酱油都先少放，出锅后尝味再补。
+        </p>
+      </div>
+    </details>
   );
 }
 
@@ -252,49 +257,62 @@ export default function Home() {
               </div>
 
               {nutrition && (
-                <section className="nutrition-card" aria-label="单份营养估算">
-                  <div>
-                    <strong>主菜配菜：约 {nutrition.servingWeight}g</strong>
-                    <span>按默认食材用量估算</span>
-                  </div>
-                  <dl>
-                    <div><dt>蛋白质</dt><dd>{nutrition.protein}g</dd></div>
-                    <div><dt>碳水</dt><dd>{nutrition.carbs}g</dd></div>
-                    <div><dt>脂肪</dt><dd>{nutrition.fat}g</dd></div>
-                  </dl>
-                  {nutrition.rice && (
-                    <div className="nutrition-rice">
+                <details className="nutrition-card">
+                  <summary>
+                    <strong>单份营养估算</strong>
+                    <span>点击展开</span>
+                  </summary>
+                  <div className="nutrition-content">
+                    <div className="nutrition-row">
                       <div>
-                        <strong>白米饭：熟重约 {nutrition.rice.servingWeight}g</strong>
-                        <span>已从主菜配菜中单独拆分</span>
+                        <strong>主菜配菜：约 {nutrition.servingWeight}g</strong>
+                        <span>按默认食材用量估算</span>
                       </div>
                       <dl>
-                        <div><dt>蛋白质</dt><dd>{nutrition.rice.protein}g</dd></div>
-                        <div><dt>碳水</dt><dd>{nutrition.rice.carbs}g</dd></div>
-                        <div><dt>脂肪</dt><dd>{nutrition.rice.fat}g</dd></div>
+                        <div><dt>蛋白质</dt><dd>{nutrition.protein}g</dd></div>
+                        <div><dt>碳水</dt><dd>{nutrition.carbs}g</dd></div>
+                        <div><dt>脂肪</dt><dd>{nutrition.fat}g</dd></div>
                       </dl>
                     </div>
-                  )}
-                </section>
+                    {nutrition.rice && (
+                      <div className="nutrition-row nutrition-rice">
+                        <div>
+                          <strong>白米饭：熟重约 {nutrition.rice.servingWeight}g</strong>
+                          <span>已从主菜配菜中单独拆分</span>
+                        </div>
+                        <dl>
+                          <div><dt>蛋白质</dt><dd>{nutrition.rice.protein}g</dd></div>
+                          <div><dt>碳水</dt><dd>{nutrition.rice.carbs}g</dd></div>
+                          <div><dt>脂肪</dt><dd>{nutrition.rice.fat}g</dd></div>
+                        </dl>
+                      </div>
+                    )}
+                  </div>
+                </details>
               )}
 
               {meal.mode === "delivery" ? (
-                <div className="detail-panel delivery-panel">
-                  <div className="detail-heading">
+                <details className="detail-panel delivery-panel collapsible-panel">
+                  <summary className="detail-heading">
                     <span>下单这样选</span>
-                    <strong>{meal.format}</strong>
-                  </div>
-                  <p className="order-extra">{meal.orderExtra}</p>
-                  <div className="order-note">
-                    <div>
-                      <p className="detail-label">下单备注</p>
-                      <strong>“{ORDER_NOTE}”</strong>
+                    <div className="cooking-summary-meta">
+                      <strong>{meal.format}</strong>
+                      <span className="collapsible-toggle" aria-hidden="true" />
                     </div>
-                    <button type="button" onClick={copyOrderNote}>
-                      {copied ? "已复制 ✓" : "复制备注"}
-                    </button>
+                  </summary>
+                  <div className="collapsible-content">
+                    <p className="order-extra">{meal.orderExtra}</p>
+                    <div className="order-note">
+                      <div>
+                        <p className="detail-label">下单备注</p>
+                        <strong>“{ORDER_NOTE}”</strong>
+                      </div>
+                      <button type="button" onClick={copyOrderNote}>
+                        {copied ? "已复制 ✓" : "复制备注"}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                </details>
               ) : (
                 <CookingDetails meal={meal} />
               )}
