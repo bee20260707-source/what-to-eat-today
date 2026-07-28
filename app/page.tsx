@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import {
   ORDER_NOTE,
+  getIngredientPortions,
+  getNutritionEstimate,
   pickMeal,
   type CookMeal,
   type Meal,
   type MealFilter,
+  type MealTime,
+  type NutritionGoal,
 } from "./menu-data";
 
 const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
@@ -14,6 +18,24 @@ const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
   { value: "delivery", label: "点外卖", hint: "轻松一点" },
   { value: "cook", label: "自己做", hint: "蒸 · 煮 · 烤" },
 ];
+
+const GOALS: Array<{ value: NutritionGoal; label: string; hint: string }> = [
+  { value: "daily", label: "日常吃", hint: "均衡舒服" },
+  { value: "muscle", label: "增肌", hint: "优先高蛋白" },
+  { value: "fat_loss", label: "减脂", hint: "优先瘦蛋白" },
+];
+
+const MEAL_TIMES: Array<{ value: MealTime; label: string; hint: string }> = [
+  { value: "breakfast", label: "早餐", hint: "轻松开始" },
+  { value: "lunch", label: "午餐", hint: "吃得满足" },
+  { value: "dinner", label: "晚餐", hint: "舒服收尾" },
+];
+
+const MEAL_TIME_COPY: Record<MealTime, { title: string; eyebrow: string }> = {
+  breakfast: { title: "今天早上，", eyebrow: "今日早餐决策器" },
+  lunch: { title: "今天中午，", eyebrow: "今日午餐决策器" },
+  dinner: { title: "今天晚上，", eyebrow: "今日晚餐决策器" },
+};
 
 const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
   month: "long",
@@ -33,7 +55,7 @@ function CookingDetails({ meal }: { meal: CookMeal }) {
       <div className="ingredients">
         <p className="detail-label">准备这些</p>
         <div className="ingredient-list">
-          {meal.ingredients.map((ingredient) => (
+          {getIngredientPortions(meal).map((ingredient) => (
             <span key={ingredient}>{ingredient}</span>
           ))}
         </div>
@@ -58,16 +80,19 @@ function CookingDetails({ meal }: { meal: CookMeal }) {
 
 export default function Home() {
   const [filter, setFilter] = useState<MealFilter>("any");
+  const [mealTime, setMealTime] = useState<MealTime>("lunch");
+  const [goal, setGoal] = useState<NutritionGoal>("daily");
   const [meal, setMeal] = useState<Meal | null>(null);
   const [copied, setCopied] = useState(false);
   const [today, setToday] = useState("今天");
+  const nutrition = meal ? getNutritionEstimate(meal) : null;
 
   useEffect(() => {
     setToday(dateFormatter.format(new Date()));
   }, []);
 
   function makeDecision() {
-    setMeal((previous) => pickMeal(filter, previous?.id));
+    setMeal((previous) => pickMeal(filter, previous?.id, Math.random, goal, mealTime));
     setCopied(false);
   }
 
@@ -101,14 +126,14 @@ export default function Home() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">今日午餐决策器</p>
+          <p className="eyebrow">{MEAL_TIME_COPY[mealTime].eyebrow}</p>
           <h1>
-            今天中午，
+            {MEAL_TIME_COPY[mealTime].title}
             <br />
             吃点<span>舒服的。</span>
           </h1>
           <p className="intro">
-            少油、少盐、不过酸甜。每次只给一个答案，
+            少油、少盐、不辣。每次只给一个答案，
             <br className="desktop-break" />
             帮你把午饭这件小事轻轻定下来。
           </p>
@@ -119,7 +144,7 @@ export default function Home() {
             </span>
             <div>
               <strong>你的口味</strong>
-              <p>清淡 · 鲜味 · 少负担</p>
+              <p>清淡 · 鲜味 · 不辣</p>
             </div>
             <span className="cantonese-tag">广东胃友好</span>
           </div>
@@ -133,6 +158,24 @@ export default function Home() {
           </div>
 
           <fieldset>
+            <legend>想吃哪一餐？</legend>
+            <div className="mode-switcher">
+              {MEAL_TIMES.map((item) => (
+                <button
+                  className={mealTime === item.value ? "active" : ""}
+                  key={item.value}
+                  type="button"
+                  aria-pressed={mealTime === item.value}
+                  onClick={() => setMealTime(item.value)}
+                >
+                  <strong>{item.label}</strong>
+                  <span>{item.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="meal-filter-fieldset">
             <legend>今天想怎么吃？</legend>
             <div className="mode-switcher">
               {FILTERS.map((item) => (
@@ -142,6 +185,24 @@ export default function Home() {
                   type="button"
                   aria-pressed={filter === item.value}
                   onClick={() => setFilter(item.value)}
+                >
+                  <strong>{item.label}</strong>
+                  <span>{item.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="goal-fieldset">
+            <legend>这餐的目标？</legend>
+            <div className="mode-switcher">
+              {GOALS.map((item) => (
+                <button
+                  className={goal === item.value ? "active" : ""}
+                  key={item.value}
+                  type="button"
+                  aria-pressed={goal === item.value}
+                  onClick={() => setGoal(item.value)}
                 >
                   <strong>{item.label}</strong>
                   <span>{item.hint}</span>
@@ -190,6 +251,20 @@ export default function Home() {
                 ))}
               </div>
 
+              {nutrition && (
+                <section className="nutrition-card" aria-label="单份营养估算">
+                  <div>
+                    <strong>单份参考：约 {nutrition.servingWeight}g</strong>
+                    <span>按默认食材用量估算</span>
+                  </div>
+                  <dl>
+                    <div><dt>蛋白质</dt><dd>{nutrition.protein}g</dd></div>
+                    <div><dt>碳水</dt><dd>{nutrition.carbs}g</dd></div>
+                    <div><dt>脂肪</dt><dd>{nutrition.fat}g</dd></div>
+                  </dl>
+                </section>
+              )}
+
               {meal.mode === "delivery" ? (
                 <div className="detail-panel delivery-panel">
                   <div className="detail-heading">
@@ -236,7 +311,7 @@ export default function Home() {
 
       <footer>
         <p>好好吃饭，是今天最小也最确定的事。</p>
-        <span>少油 · 少盐 · 不过酸甜</span>
+        <span>少油 · 少盐 · 不辣</span>
       </footer>
     </main>
   );

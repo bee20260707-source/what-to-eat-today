@@ -18,12 +18,16 @@ async function loadMenuModule() {
   return import(`data:text/javascript;base64,${encoded}`);
 }
 
-test("contains 12 delivery and 12 cooking choices", async () => {
+test("contains more than 1,000 built-in choices", async () => {
   const { deliveryMeals, cookMeals } = await loadMenuModule();
 
-  assert.equal(deliveryMeals.length, 12);
-  assert.equal(cookMeals.length, 12);
-  assert.equal(new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size, 24);
+  assert.ok(deliveryMeals.length >= 500);
+  assert.ok(cookMeals.length >= 500);
+  assert.ok([...deliveryMeals, ...cookMeals].length >= 1_000);
+  assert.equal(
+    new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size,
+    deliveryMeals.length + cookMeals.length,
+  );
 });
 
 test("cooking choices only use the allowed methods", async () => {
@@ -53,4 +57,35 @@ test("picking respects mode and avoids an immediate repeat", async () => {
   values = [0.8, 0];
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "cook");
   assert.equal(deliveryMeals.length, cookMeals.length);
+});
+
+test("picking supports muscle gain and fat loss goals", async () => {
+  const { pickMeal } = await loadMenuModule();
+
+  const muscleMeal = pickMeal("delivery", undefined, () => 0, "muscle");
+  const fatLossMeal = pickMeal("cook", undefined, () => 0, "fat_loss");
+
+  assert.match(muscleMeal.name, /鱼|鸡|牛|虾|瘦肉|豆腐|鸡蛋|肉末|带子|鱿鱼/);
+  assert.match(fatLossMeal.name, /鱼|鸡|牛|虾|瘦肉|豆腐|鸡蛋|肉末|带子|鱿鱼/);
+  assert.doesNotMatch(fatLossMeal.name, /排骨|牛腩|三文鱼|鸡腿|椰子|花生/);
+});
+
+test("breakfast picks from breakfast-friendly choices", async () => {
+  const { pickMeal } = await loadMenuModule();
+  const breakfast = pickMeal("any", undefined, () => 0, "daily", "breakfast");
+
+  assert.match(breakfast.id, /^breakfast-/);
+  assert.ok(Number.parseInt(breakfast.time, 10) <= 15);
+});
+
+test("every meal has a usable macro estimate", async () => {
+  const { deliveryMeals, cookMeals, getNutritionEstimate, getIngredientPortions } = await loadMenuModule();
+
+  for (const meal of [...deliveryMeals, ...cookMeals]) {
+    const nutrition = getNutritionEstimate(meal);
+    assert.ok(nutrition.servingWeight > 0);
+    assert.ok(nutrition.protein > 0 && nutrition.carbs > 0 && nutrition.fat > 0);
+  }
+
+  assert.match(getIngredientPortions(cookMeals[0])[0], /\d+g$/);
 });

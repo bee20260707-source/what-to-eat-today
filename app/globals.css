@@ -312,6 +312,11 @@ fieldset {
   border: 0;
 }
 
+.meal-filter-fieldset,
+.goal-fieldset {
+  margin-top: 28px;
+}
+
 legend {
   width: 100%;
   margin-bottom: 16px;
@@ -425,6 +430,51 @@ legend {
 .microcopy span {
   margin-right: 6px;
   color: var(--orange);
+}
+
+.nutrition-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid rgba(13, 93, 70, 0.12);
+  border-radius: 16px;
+  background: rgba(237, 246, 241, 0.68);
+}
+
+.nutrition-card strong,
+.nutrition-card span {
+  display: block;
+}
+
+.nutrition-card strong {
+  font-size: 14px;
+}
+
+.nutrition-card span {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.nutrition-card dl {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+}
+
+.nutrition-card dt {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.nutrition-card dd {
+  margin: 3px 0 0;
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .result-section {
@@ -911,6 +961,11 @@ footer p {
     font-size: 20px;
   }
 
+  .meal-filter-fieldset,
+  .goal-fieldset {
+    margin-top: 22px;
+  }
+
   .mode-switcher {
     gap: 6px;
   }
@@ -922,6 +977,15 @@ footer p {
 
   .mode-switcher strong {
     font-size: 13px;
+  }
+
+  .nutrition-card {
+    display: block;
+  }
+
+  .nutrition-card dl {
+    margin-top: 14px;
+    justify-content: space-between;
   }
 
   .decision-button {
