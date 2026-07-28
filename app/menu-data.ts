@@ -454,7 +454,7 @@ export const cookMeals: CookMeal[] = [
     steps: [
       "空气炸锅预热至 180℃，鸡腿和南瓜切成相近大小。",
       "食材放入炸篮，撒少量盐、黑胡椒和迷迭香。",
-      "空气炸约 15 至 18 分钟，确认鸡肉中心完全熟透。",
+      "空气炸约 15 至 18 分钟，切开最厚处确认没有粉红肉色或血水。",
       "搭配洗净的生菜一起装盘。",
     ],
   },
@@ -558,45 +558,134 @@ cookMeals.push(
     tags: [method, "少油", "不辣"],
     time: method === "煮" ? "30 分钟" : "25 分钟",
     ingredients,
-    steps: [
-      `将${ingredients.slice(0, 3).join("、")}处理成适合烹调的大小。`,
-      method === "蒸"
-        ? "蒸锅水烧开后入锅蒸至食材完全熟透。"
-        : method === "煮"
-          ? "清水煮开后依次放入食材，煮至完全熟透。"
-          : "空气炸锅预热至 180℃，食材放入炸篮。",
-      method === "烤" ? "空气炸约 12 至 15 分钟，至食材完全熟透。" : "出锅前只加少量盐，避免重口调味。",
-      "搭配米饭或原味青菜食用。",
-    ],
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
   })),
 );
 
+const wateryVegetables = /菜心|生菜|小白菜|娃娃菜|菠菜|油麦菜|冬瓜|丝瓜|番薯叶|苋菜|芥蓝|豆苗|小油菜/;
+const firmVegetables = /西兰花|芦笋|西葫芦|花椰菜|南瓜|胡萝卜|白萝卜|山药|玉米|香菇|白玉菇|菜花|茄子|莲藕|土豆|红薯|紫薯|荷兰豆|秋葵/;
+
+export function isCompatibleCookingPair(main: string, side: string): boolean {
+  if (main.includes(side)) return false;
+
+  const duplicatePairs: Array<[RegExp, RegExp]> = [
+    [/番茄/, /番茄/],
+    [/玉米/, /玉米/],
+    [/山药/, /山药/],
+    [/海带/, /海带/],
+    [/莲藕/, /莲藕/],
+    [/丝瓜/, /丝瓜/],
+    [/南瓜/, /南瓜/],
+    [/西兰花/, /西兰花/],
+    [/花椰菜/, /花椰菜|菜花/],
+  ];
+
+  if (duplicatePairs.some(([mainPattern, sidePattern]) => mainPattern.test(main) && sidePattern.test(side))) {
+    return false;
+  }
+
+  return !(/鲈鱼|鳕鱼|鲳鱼|鱼片|三文鱼|带子|鱿鱼/.test(main) && /苦瓜|芹菜|西芹/.test(side));
+}
+
+function getCookingMethod(main: string, side: string, seed: number): CookingMethod {
+  if (wateryVegetables.test(side)) {
+    return /鱼|带子|鱿鱼/.test(main) ? "蒸" : "煮";
+  }
+
+  if (firmVegetables.test(side)) {
+    return /鸡蛋|豆腐/.test(main) ? "蒸" : "烤";
+  }
+
+  return ["蒸", "煮", "烤"][seed % 3] as CookingMethod;
+}
+
+function getPairingLabel(main: string, side: string): "经典搭配" | "尝鲜搭配" {
+  if (/菜心|西兰花|小白菜|娃娃菜|芦笋|香菇|花椰菜|胡萝卜/.test(side)) {
+    return "经典搭配";
+  }
+
+  return /鱼|鸡|牛|虾|瘦肉|豆腐|鸡蛋/.test(main) ? "尝鲜搭配" : "经典搭配";
+}
+
+function getCookRecipeName(method: CookingMethod, main: string, side: string, style = ""): string {
+  const existingMethod = main.match(/^(清蒸|白灼|清炖)/)?.[1];
+  const matchingMethod =
+    (existingMethod === "清蒸" && method === "蒸") ||
+    (existingMethod === "白灼" && method === "煮") ||
+    (existingMethod === "清炖" && method === "煮");
+  const baseMain = main.replace(/^(清蒸|白灼|清炖)/, "");
+
+  return `${style}${matchingMethod ? main : `${method}${baseMain}`}配${side}`;
+}
+
+function getDeliveryRecipeName(style: string, main: string, side: string): string {
+  const baseMain = main.replace(/^(少油)?清炒|^少油炒/, "");
+  return `${style}${baseMain}配${side}饭`;
+}
+
+function getVisualDoneness(main: string, side: string): string {
+  const ingredients = `${main} ${side}`;
+  if (/鸡(?!蛋)/.test(ingredients)) return "鸡肉最厚处不见粉红肉色或血水，肉汁澄清";
+  if (/肉末|肉饼|肉丸|猪肝/.test(ingredients)) return "切开后内部颜色均匀、没有生肉质感或粉红汁水";
+  if (/鸡蛋/.test(ingredients)) return "蛋液完全凝固，没有流动的蛋液";
+  if (/鱼|虾|带子|鱿鱼/.test(ingredients)) return "鱼肉不透明、能轻易拨散；虾肉卷曲且颜色均匀";
+  if (/牛|瘦肉|排骨/.test(ingredients)) return "切开最厚处没有冰冷或生肉质感，肉汁清澈";
+  return "切开较厚处，确认内部没有生硬或冰冷的部分";
+}
+
+function getDetailedCookingSteps(main: string, side: string, method: CookingMethod, seasoning = "姜"): string[] {
+  const doneness = getVisualDoneness(main, side);
+  const prep = `将${main}切成厚薄均匀的小块或薄片，${side}切成一口大小；生食材和即食食材分开用砧板、刀具处理。`;
+  const finish = `关火后静置 1 分钟再装盘，先尝味；只补少量盐或酱油，搭配热米饭食用。`;
+
+  if (method === "蒸") {
+    return [
+      prep,
+      `蒸锅加足水，大火烧到持续冒汽后，将食材平铺在耐热盘中，放入${seasoning}并盖好锅盖。`,
+      `保持中大火；薄片或小块先蒸 8 分钟，较厚的食材每增加 1 厘米厚度再加 3 至 5 分钟。`,
+      `切开最厚处观察：${doneness}；未达到就每次续蒸 2 分钟后复查。`,
+      finish,
+    ];
+  }
+
+  if (method === "煮") {
+    return [
+      prep,
+      `锅中加水没过食材，大火烧开后先下${side}等耐煮食材 2 至 3 分钟，再下${main}和${seasoning}。`,
+      "水再次沸腾后转中小火，保持微沸即可；不要一直猛滚，以免食材变老或汤汁浑浊。",
+      `从下主菜开始 6 分钟后切开较厚处观察：${doneness}；未达到则每次再煮 2 分钟。`,
+      finish,
+    ];
+  }
+
+  return [
+    prep,
+    `空气炸锅 180℃预热 3 分钟；食材单层铺入炸篮，表面可刷或喷极少量油，并放入${seasoning}提香。`,
+    "先空气炸 8 分钟，拉出炸篮翻面或翻拌；再炸 4 至 6 分钟。较厚食材不要叠放，必要时分批烹调。",
+    `切开最厚处观察：${doneness}；未达到则每次续炸 2 至 3 分钟后复查。`,
+    finish,
+  ];
+}
+
 cookMeals.push(
   ...lightMains.flatMap((main, mainIndex) =>
-    lightSides.map((side, sideIndex) => {
-      const method: CookingMethod = ["蒸", "煮", "烤"][(mainIndex + sideIndex) % 3] as CookingMethod;
+    lightSides.flatMap((side, sideIndex) => {
+      if (!isCompatibleCookingPair(main, side)) return [];
+      const method = getCookingMethod(main, side, mainIndex + sideIndex);
       const ingredients = [main, side, "姜", "米饭"];
+      const pairingLabel = getPairingLabel(main, side);
 
       return {
         id: `cook-catalog-${mainIndex + 1}-${sideIndex + 1}`,
         mode: "cook" as const,
         method,
-        name: `${method}${main}配${side}`,
-        subtitle: "固定清淡搭配，简单开饭",
-        reason: "用蒸、煮或烤控制用油，以食材本味、姜片和香草提香，不做辣口。",
-        tags: [method, "少油", "不辣"],
+        name: getCookRecipeName(method, main, side),
+        subtitle: `${pairingLabel}，简单开饭`,
+        reason: "按食材口感和常见家常做法筛选搭配；用蒸、煮或空气炸锅控制用油，不做辣口。",
+        tags: [method, pairingLabel, "少油", "不辣"],
         time: method === "煮" ? "30 分钟" : "25 分钟",
         ingredients,
-        steps: [
-          `将${main}和${side}洗净处理好，姜切片。`,
-          method === "蒸"
-            ? "蒸锅水烧开后入锅，蒸至食材完全熟透。"
-            : method === "煮"
-              ? "清水煮开后先放耐煮食材，再放主菜煮熟。"
-              : "空气炸锅预热至 180℃，食材放入炸篮。",
-          method === "烤" ? "空气炸约 12 至 15 分钟，至食材完全熟透。" : "出锅前只加少量盐调味。",
-          "配热米饭食用。",
-        ],
+        steps: getDetailedCookingSteps(main, side, method),
       };
     }),
   ),
@@ -723,28 +812,21 @@ const cookingMenuSides = [
 
 cookMeals.push(
   ...cookingMenuMains.flatMap((main, mainIndex) =>
-    cookingMenuSides.map((side, sideIndex) => {
-      const method: CookingMethod = ["蒸", "煮", "烤"][(mainIndex + sideIndex) % 3] as CookingMethod;
+    cookingMenuSides.flatMap((side, sideIndex) => {
+      if (!isCompatibleCookingPair(main, side)) return [];
+      const method = getCookingMethod(main, side, mainIndex + sideIndex);
+      const pairingLabel = getPairingLabel(main, side);
       return {
         id: `cook-expanded-${mainIndex + 1}-${sideIndex + 1}`,
         mode: "cook" as const,
         method,
-        name: `${method}${main}配${side}`,
-        subtitle: "家常食材，清淡也有变化",
-        reason: "以蒸、煮或空气炸锅减少用油，用姜、葱和香草提味，适合日常在家开饭。",
-        tags: [method, "少油", "不辣"],
+        name: getCookRecipeName(method, main, side),
+        subtitle: `${pairingLabel}，清淡也有变化`,
+        reason: "按食材口感和常见家常做法筛选搭配；以蒸、煮或空气炸锅减少用油，适合日常在家开饭。",
+        tags: [method, pairingLabel, "少油", "不辣"],
         time: method === "煮" ? "25 分钟" : "20 分钟",
         ingredients: [main, side, "姜", "米饭"],
-        steps: [
-          `将${main}和${side}洗净，处理成适合烹调的大小。`,
-          method === "蒸"
-            ? "蒸锅水烧开后入锅，蒸至食材完全熟透。"
-            : method === "煮"
-              ? "清水煮开后放入食材，煮至完全熟透。"
-              : "空气炸锅预热至 180℃，食材放入炸篮。",
-          method === "烤" ? "空气炸约 12 至 15 分钟，至食材熟透。" : "出锅前只加少量盐调味。",
-          "配热米饭食用。",
-        ],
+        steps: getDetailedCookingSteps(main, side, method),
       };
     }),
   ),
@@ -820,7 +902,7 @@ deliveryMeals.push(
       deliveryMenuSides.map((side, sideIndex) => ({
         id: `delivery-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
         mode: "delivery" as const,
-        name: `${style}${main}配${side}饭`,
+        name: getDeliveryRecipeName(style, main, side),
         subtitle: "常见小炒，也能按口味轻松备注",
         reason: "用不同的小炒搭配扩展外卖选择，主菜、时蔬和米饭组成完整一餐。",
         tags: ["外卖小炒", "少油", "不辣"],
@@ -837,28 +919,21 @@ const cookingExpandedStyles = ["姜葱", "香草", "菌菇"] as const;
 cookMeals.push(
   ...cookingExpandedStyles.flatMap((style, styleIndex) =>
     cookingMenuMains.flatMap((main, mainIndex) =>
-      cookingMenuSides.map((side, sideIndex) => {
-        const method: CookingMethod = ["蒸", "煮", "烤"][(styleIndex + mainIndex + sideIndex) % 3] as CookingMethod;
+      cookingMenuSides.flatMap((side, sideIndex) => {
+        if (!isCompatibleCookingPair(main, side)) return [];
+        const method = getCookingMethod(main, side, styleIndex + mainIndex + sideIndex);
+        const pairingLabel = getPairingLabel(main, side);
         return {
           id: `cook-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
           mode: "cook" as const,
           method,
-          name: `${style}${method}${main}配${side}`,
-          subtitle: "家常食材，换个做法就有新选择",
-          reason: "以蒸、煮或空气炸锅为主，用姜葱、香草或菌菇增加香气，保持少油不辣。",
-          tags: [method, style, "少油"],
+        name: getCookRecipeName(method, main, side, style),
+          subtitle: `${pairingLabel}，换个做法就有新选择`,
+          reason: "按食材口感和常见家常做法筛选搭配；用姜葱、香草或菌菇增加香气，保持少油不辣。",
+          tags: [method, style, pairingLabel, "少油"],
           time: method === "煮" ? "25 分钟" : "20 分钟",
           ingredients: [main, side, style, "米饭"],
-          steps: [
-            `将${main}和${side}洗净，${style}处理好备用。`,
-            method === "蒸"
-              ? "蒸锅水烧开后入锅，蒸至食材完全熟透。"
-              : method === "煮"
-                ? "清水煮开后放入食材，煮至完全熟透。"
-                : "空气炸锅预热至 180℃，食材放入炸篮。",
-            method === "烤" ? "空气炸约 12 至 15 分钟，至食材熟透。" : "出锅前只加少量盐调味。",
-            "配热米饭食用。",
-          ],
+          steps: getDetailedCookingSteps(main, side, method, style),
         };
       }),
     ),

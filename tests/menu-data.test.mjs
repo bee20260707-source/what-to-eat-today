@@ -41,6 +41,16 @@ test("includes common delivery options", async () => {
   assert.ok(names.has("椰子鸡单人套餐"));
 });
 
+test("generated names do not repeat cooking-method prefixes", async () => {
+  const { deliveryMeals, cookMeals } = await loadMenuModule();
+  const names = [...deliveryMeals, ...cookMeals].map((meal) => meal.name);
+
+  for (const name of names) {
+    assert.doesNotMatch(name, /清炒清炒/, name);
+    assert.doesNotMatch(name, /^(蒸|煮|烤)(清蒸|白灼|清炖)/, name);
+  }
+});
+
 test("cooking choices only use the allowed methods", async () => {
   const { cookMeals } = await loadMenuModule();
   const allowed = new Set(["蒸", "煮", "烤"]);
@@ -49,6 +59,19 @@ test("cooking choices only use the allowed methods", async () => {
     assert.ok(allowed.has(meal.method), `${meal.name} uses ${meal.method}`);
     assert.ok(meal.ingredients.length >= 4);
     assert.ok(meal.steps.length >= 3 && meal.steps.length <= 5);
+  }
+});
+
+test("generated cooking choices use screened ingredient pairings", async () => {
+  const { cookMeals, isCompatibleCookingPair } = await loadMenuModule();
+  const generated = cookMeals.filter((meal) => /^(cook-catalog|cook-expanded|cook-large)-/.test(meal.id));
+
+  assert.ok(generated.length >= 5_000);
+  for (const meal of generated) {
+    assert.ok(isCompatibleCookingPair(meal.ingredients[0], meal.ingredients[1]), meal.name);
+    assert.ok(meal.tags.includes("经典搭配") || meal.tags.includes("尝鲜搭配"), meal.name);
+    assert.equal(meal.steps.length, 5, meal.name);
+    assert.match(meal.steps[3], /最厚处|较厚处|中心/, meal.name);
   }
 });
 
