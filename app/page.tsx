@@ -423,7 +423,7 @@ export default function Home() {
                 >
                   <summary>
                     <strong>单份营养估算</strong>
-                    <span className="details-action">点击展开</span>
+                    <span className="details-action">展开</span>
                   </summary>
                   <div className="nutrition-content">
                     <div className="nutrition-row">
