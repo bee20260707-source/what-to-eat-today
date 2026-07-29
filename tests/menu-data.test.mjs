@@ -54,7 +54,7 @@ test("contains a curated set of delivery and cooking choices", async () => {
 
   assert.ok(deliveryMeals.length >= 170);
   assert.ok(cookMeals.length >= 175);
-  assert.ok([...deliveryMeals, ...cookMeals].length >= 350);
+  assert.equal([...deliveryMeals, ...cookMeals].length, 354);
   assert.equal(
     new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size,
     deliveryMeals.length + cookMeals.length,
