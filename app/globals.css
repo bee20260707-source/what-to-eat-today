@@ -403,8 +403,17 @@ legend {
   transform: rotate(225deg) translateY(-2px);
 }
 
+.preferences-panel[open] summary {
+  border-radius: 12px 12px 0 0;
+  box-shadow: none;
+}
+
 .preferences-content {
-  padding: 0 0 20px;
+  padding: 18px 16px 20px;
+  border: 1px solid #e7ccb0;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: rgba(255, 250, 241, .65);
 }
 
 .meal-filter-fieldset,
@@ -413,7 +422,7 @@ legend {
 }
 
 .preferences-content>.meal-filter-fieldset {
-  margin-top: 6px;
+  margin-top: 0;
 }
 
 .preferences-content legend {
@@ -1174,7 +1183,7 @@ footer p {
   }
 
   .hero {
-    padding: 20px 20px 28px;
+    padding: 20px 20px 0;
     gap: 12px;
   }
 
@@ -1206,7 +1215,7 @@ footer p {
 
   .decision-button {
     min-height: 48px;
-    margin-top: 14px;
+    margin-top: 28px;
   }
 
   .mode-switcher {
