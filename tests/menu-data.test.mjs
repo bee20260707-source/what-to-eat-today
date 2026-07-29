@@ -21,9 +21,9 @@ async function loadMenuModule() {
 test("contains a curated set of delivery and cooking choices", async () => {
   const { deliveryMeals, cookMeals } = await loadMenuModule();
 
-  assert.ok(deliveryMeals.length >= 80);
-  assert.ok(cookMeals.length >= 110);
-  assert.ok([...deliveryMeals, ...cookMeals].length >= 190);
+  assert.ok(deliveryMeals.length >= 170);
+  assert.ok(cookMeals.length >= 175);
+  assert.ok([...deliveryMeals, ...cookMeals].length >= 350);
   assert.equal(
     new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size,
     deliveryMeals.length + cookMeals.length,
@@ -53,7 +53,7 @@ test("generated names do not repeat cooking-method prefixes", async () => {
 
 test("cooking choices only use the allowed methods", async () => {
   const { cookMeals } = await loadMenuModule();
-  const allowed = new Set(["蒸", "煮", "烤"]);
+  const allowed = new Set(["蒸", "煮", "炒", "烤"]);
 
   for (const meal of cookMeals) {
     assert.ok(allowed.has(meal.method), `${meal.name} uses ${meal.method}`);
@@ -77,8 +77,8 @@ test("picking respects mode and avoids an immediate repeat", async () => {
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "delivery");
   values = [0.8, 0];
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "cook");
-  assert.ok(deliveryMeals.length >= 80);
-  assert.ok(cookMeals.length >= 110);
+  assert.ok(deliveryMeals.length >= 170);
+  assert.ok(cookMeals.length >= 175);
 });
 
 test("picking supports muscle gain and fat loss goals", async () => {
@@ -92,12 +92,56 @@ test("picking supports muscle gain and fat loss goals", async () => {
   assert.doesNotMatch(fatLossMeal.name, /排骨|牛腩|三文鱼|鸡腿|椰子|花生/);
 });
 
+test("picking filters lunch choices by flavor", async () => {
+  const { pickMeal } = await loadMenuModule();
+
+  for (const flavor of ["不限", "清淡", "家常", "酸甜", "香辣", "麻辣"]) {
+    for (const mode of ["delivery", "cook"]) {
+      const meal = pickMeal(mode, undefined, () => 0, "daily", "lunch", undefined, flavor);
+      if (flavor === "不限") assert.ok(meal);
+      else if (flavor === "清淡") assert.ok(!meal.tags.some((tag) => ["家常", "酸甜", "香辣", "麻辣"].includes(tag)));
+      else assert.ok(meal.tags.includes(flavor), `${mode} ${flavor}`);
+    }
+  }
+});
+
+test("has a useful range of recipes for every non-default flavor", async () => {
+  const { deliveryMeals, cookMeals } = await loadMenuModule();
+
+  for (const flavor of ["酸甜", "香辣", "麻辣"]) {
+    assert.ok(deliveryMeals.filter((meal) => meal.tags.includes(flavor)).length >= 12, flavor);
+    assert.ok(cookMeals.filter((meal) => meal.tags.includes(flavor)).length >= 10, flavor);
+  }
+});
+
+test("picking filters lunch choices by province cuisine", async () => {
+  const { pickMeal } = await loadMenuModule();
+
+  for (const cuisine of ["广东", "四川", "湖南", "浙江", "江苏", "山东", "福建", "安徽"]) {
+    for (const mode of ["delivery", "cook"]) {
+      const meal = pickMeal(mode, undefined, () => 0, "daily", "lunch", undefined, "不限", cuisine);
+      assert.ok(meal.tags.includes(cuisine), `${mode} ${cuisine}`);
+    }
+  }
+});
+
 test("breakfast picks from breakfast-friendly choices", async () => {
   const { pickMeal } = await loadMenuModule();
   const breakfast = pickMeal("any", undefined, () => 0, "daily", "breakfast");
 
   assert.match(breakfast.id, /^breakfast-/);
   assert.ok(Number.parseInt(breakfast.time, 10) <= 15);
+});
+
+test("lunch and dinner exclude breakfast-only choices", async () => {
+  const { pickMeal } = await loadMenuModule();
+
+  for (const mealTime of ["lunch", "dinner"]) {
+    for (const mode of ["delivery", "cook"]) {
+      const meal = pickMeal(mode, undefined, () => 0, "daily", mealTime);
+      assert.ok(!meal.id.startsWith("breakfast-"), `${mealTime} ${mode}`);
+    }
+  }
 });
 
 test("egg-free breakfast cooking has multiple choices", async () => {

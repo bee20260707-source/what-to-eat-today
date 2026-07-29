@@ -8,7 +8,8 @@ test("exports the lunch decision tool as a static page", async () => {
   assert.match(html, /<title>今日食乜｜今天中午吃什么<\/title>/i);
   assert.match(html, /今天中午/);
   assert.match(html, /替我拍板/);
-  assert.match(html, /少油、少盐、不辣/);
+  assert.match(html, /今天想吃什么口味？/);
+  assert.match(html, /麻辣/);
   assert.match(html, /点外卖/);
   assert.match(html, /自己做/);
   assert.match(html, /意见反馈/);

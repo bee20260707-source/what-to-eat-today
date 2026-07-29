@@ -1,7 +1,9 @@
 export type MealFilter = "any" | "delivery" | "cook";
-export type CookingMethod = "蒸" | "煮" | "烤";
+export type CookingMethod = "蒸" | "煮" | "炒" | "烤";
 export type NutritionGoal = "daily" | "muscle" | "fat_loss";
 export type MealTime = "breakfast" | "lunch" | "dinner";
+export type Flavor = "不限" | "清淡" | "家常" | "酸甜" | "香辣" | "麻辣";
+export type ProvinceCuisine = "不限" | "广东" | "四川" | "湖南" | "浙江" | "江苏" | "山东" | "福建" | "安徽";
 export type AvoidedIngredient =
   | "鸡肉"
   | "牛肉"
@@ -16,7 +18,16 @@ export type AvoidedIngredient =
   | "坚果"
   | "牛奶"
   | "麸质"
-  | "芝麻";
+  | "芝麻"
+  | "羊肉"
+  | "鸭肉"
+  | "内脏"
+  | "香菜"
+  | "葱"
+  | "蒜"
+  | "辣椒"
+  | "菌菇"
+  | "茄子";
 
 type BaseMeal = {
   id: string;
@@ -615,6 +626,16 @@ function getDetailedCookingSteps(main: string, side: string, method: CookingMeth
     ];
   }
 
+  if (method === "炒") {
+    return [
+      prep,
+      `锅烧热后放少量油，先下${main}快速翻炒至表面变色，再放${side}和${seasoning}。`,
+      "保持大火快速翻炒 3 至 5 分钟；食材较厚时加少量热水，盖盖焖 2 分钟。",
+      `切开最厚处观察：${doneness}；未达到就每次续炒 2 分钟后复查。`,
+      finish,
+    ];
+  }
+
   return [
     prep,
     `空气炸锅 180℃预热 3 分钟；食材单层铺入炸篮，表面可刷或喷极少量油，并放入${seasoning}提香。`,
@@ -759,6 +780,284 @@ deliveryMeals.push(
   })),
 );
 
+const flavoredDeliveryMeals: Array<[string, Flavor, string, string]> = [
+  ["白切鸡菜饭", "清淡", "鸡饭套餐", "去皮去骨，姜葱油和酱油另装，配青菜。"],
+  ["清汤鱼片米线", "清淡", "汤粉", "清汤少盐，不加辣油和炸蒜。"],
+  ["冬菇滑鸡饭", "家常", "盖饭", "酱汁适量，配一份青菜。"],
+  ["番茄牛肉饭", "家常", "盖饭", "少油，番茄汁不要额外加糖。"],
+  ["菠萝咕咾肉饭", "酸甜", "盖饭", "酱汁另装，少糖少油，配青菜。"],
+  ["番茄鱼片饭", "酸甜", "盖饭", "番茄汤汁适量，不加辣椒。"],
+  ["酸汤肥牛饭", "酸甜", "盖饭", "少油，辣椒减半，汤汁少放。"],
+  ["糖醋里脊饭", "酸甜", "盖饭", "糖醋汁另装，少糖，配双份青菜。"],
+  ["香辣鸡丁饭", "香辣", "盖饭", "微辣，少油，辣椒和花椒减半。"],
+  ["剁椒鱼头饭", "香辣", "蒸菜套餐", "微辣，剁椒减半，配白灼青菜。"],
+  ["香辣烤鸡翅饭", "香辣", "烧烤套餐", "少刷油，微辣，酱料另外装。"],
+  ["干锅花菜牛肉饭", "香辣", "干锅套餐", "微辣少油，不加额外辣椒。"],
+  ["麻辣牛肉冒菜", "麻辣", "冒菜", "微麻微辣，少油，多选蔬菜和豆腐。"],
+  ["麻辣烤鱼饭", "麻辣", "烤鱼套餐", "微麻微辣，少油，配青菜。"],
+  ["麻婆豆腐饭", "麻辣", "盖饭", "微麻微辣，少油，花椒减半。"],
+  ["重庆小面", "麻辣", "汤面", "微麻微辣，少油，不加花生碎。"],
+];
+
+deliveryMeals.push(
+  ...flavoredDeliveryMeals.map(([name, flavor, format, orderExtra], index) => ({
+    id: `delivery-flavor-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle: `${flavor}口味，换个胃口吃饭`,
+    reason: "按选择的口味推荐常见菜品；可按下单备注调整辣度、油量和酱汁。",
+    tags: [flavor, "常见外卖", "可备注"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const flavoredCookMeals: Array<[string, Flavor, CookingMethod, string[]]> = [
+  ["清蒸鳕鱼配菜心", "清淡", "蒸", ["鳕鱼", "菜心", "姜", "葱"]],
+  ["冬瓜虾仁汤", "清淡", "煮", ["冬瓜", "鲜虾仁", "姜", "小葱"]],
+  ["香菇鸡肉焖饭", "家常", "煮", ["鸡胸肉", "香菇", "米饭", "姜"]],
+  ["番茄牛肉汤", "家常", "煮", ["番茄", "瘦牛肉", "姜", "米饭"]],
+  ["菠萝烤鸡肉", "酸甜", "烤", ["鸡胸肉", "菠萝", "彩椒", "黑胡椒"]],
+  ["番茄鱼片汤", "酸甜", "煮", ["番茄", "无刺鱼片", "姜", "小葱"]],
+  ["香辣烤鸡翅", "香辣", "烤", ["鸡翅", "西兰花", "辣椒粉", "孜然"]],
+  ["剁椒蒸鱼片", "香辣", "蒸", ["无刺鱼片", "娃娃菜", "剁椒", "姜"]],
+  ["麻辣水煮牛肉", "麻辣", "煮", ["瘦牛肉", "大白菜", "花椒", "辣椒"]],
+  ["麻辣烤豆腐", "麻辣", "烤", ["老豆腐", "花椰菜", "花椒粉", "辣椒粉"]],
+];
+
+const expandedFlavoredDeliveryMeals: Array<[string, Flavor, string, string]> = [
+  ["茄汁鸡排饭", "酸甜", "盖饭", "番茄汁适量，少糖少油，配青菜。"],
+  ["糖醋鱼片饭", "酸甜", "盖饭", "糖醋汁另装，少糖，配双份蔬菜。"],
+  ["柠檬鸡腿饭", "酸甜", "盖饭", "柠檬汁另装，少糖少油，不加辣椒。"],
+  ["泰式酸甜虾仁饭", "酸甜", "盖饭", "微辣或不辣，酱汁另装，少糖。"],
+  ["酸汤鱼片米线", "酸甜", "汤粉", "酸汤清淡些，辣椒减半，不加炸蒜。"],
+  ["番茄鸡蛋盖饭", "酸甜", "盖饭", "少油，番茄汁不要额外加糖。"],
+  ["黑椒菠萝牛肉饭", "酸甜", "盖饭", "少油，黑椒和酱汁适量。"],
+  ["酸甜豆腐时蔬饭", "酸甜", "盖饭", "酱汁另装，少糖，配米饭。"],
+  ["香辣牛肉面", "香辣", "汤面", "微辣，少油，不加额外辣椒油。"],
+  ["香辣虾仁炒饭", "香辣", "炒饭", "微辣少油，蔬菜多一些。"],
+  ["辣子鸡丁饭", "香辣", "盖饭", "微辣，少油，辣椒减半。"],
+  ["香辣烤鱼饭", "香辣", "烤鱼套餐", "微辣，酱料另装，配青菜。"],
+  ["湘味小炒肉饭", "香辣", "小炒套餐", "微辣少油，辣椒减半，配青菜。"],
+  ["剁椒鸡肉饭", "香辣", "蒸菜套餐", "微辣，剁椒减半，酱汁少放。"],
+  ["香辣豆腐煲饭", "香辣", "煲仔套餐", "微辣，少油，不加花生碎。"],
+  ["香辣烤茄子饭", "香辣", "烧烤套餐", "微辣，少刷油，蒜蓉另装。"],
+  ["麻辣香锅", "麻辣", "香锅", "微麻微辣，少油，多选蔬菜。"],
+  ["麻辣鸡丝凉面", "麻辣", "凉面", "微麻微辣，酱汁减半，不加花生碎。"],
+  ["麻辣牛肉面", "麻辣", "汤面", "微麻微辣，少油，花椒减半。"],
+  ["麻辣烤鸡翅饭", "麻辣", "烧烤套餐", "微麻微辣，少刷油，酱料另装。"],
+  ["水煮鱼配饭", "麻辣", "水煮套餐", "微麻微辣，少油，多配蔬菜。"],
+  ["毛血旺配饭", "麻辣", "川味套餐", "微麻微辣，少油，内脏可替换为豆腐和蔬菜。"],
+  ["麻辣豆腐煲饭", "麻辣", "煲仔套餐", "微麻微辣，少油，花椒减半。"],
+  ["麻辣鸭血粉丝汤", "麻辣", "汤粉", "微麻微辣，少油，多加青菜。"],
+];
+
+deliveryMeals.push(
+  ...expandedFlavoredDeliveryMeals.map(([name, flavor, format, orderExtra], index) => ({
+    id: `delivery-flavor-expanded-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle: `${flavor}口味，换个胃口吃饭`,
+    reason: "按选择的口味推荐常见菜品；可按下单备注调整辣度、油量和酱汁。",
+    tags: [flavor, "常见外卖", "可备注"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const expandedFlavoredCookMeals: Array<[string, Flavor, CookingMethod, string[]]> = [
+  ["茄汁烤鸡肉", "酸甜", "烤", ["鸡胸肉", "番茄", "洋葱", "黑胡椒"]],
+  ["糖醋鱼片", "酸甜", "煮", ["无刺鱼片", "番茄", "菠萝", "姜"]],
+  ["柠檬烤鸡腿", "酸甜", "烤", ["去皮鸡腿", "柠檬", "彩椒", "香草"]],
+  ["菠萝虾仁", "酸甜", "煮", ["鲜虾仁", "菠萝", "彩椒", "姜"]],
+  ["酸汤牛肉", "酸甜", "煮", ["瘦牛肉", "番茄", "金针菇", "姜"]],
+  ["番茄豆腐煲", "酸甜", "煮", ["嫩豆腐", "番茄", "小白菜", "小葱"]],
+  ["酸甜烤鲈鱼", "酸甜", "烤", ["鲈鱼柳", "番茄", "洋葱", "黑胡椒"]],
+  ["苹果烤鸡肉", "酸甜", "烤", ["鸡胸肉", "苹果", "西兰花", "香草"]],
+  ["香辣烤牛肉", "香辣", "烤", ["瘦牛肉", "彩椒", "辣椒粉", "孜然"]],
+  ["香辣虾仁汤面", "香辣", "煮", ["鲜虾仁", "挂面", "青菜", "辣椒"]],
+  ["香辣蒸鸡肉", "香辣", "蒸", ["鸡胸肉", "娃娃菜", "剁椒", "姜"]],
+  ["香辣烤豆腐", "香辣", "烤", ["老豆腐", "茄子", "辣椒粉", "孜然"]],
+  ["香辣鱼片汤", "香辣", "煮", ["无刺鱼片", "大白菜", "辣椒", "姜"]],
+  ["香辣烤羊肉", "香辣", "烤", ["羊肉", "洋葱", "辣椒粉", "孜然"]],
+  ["香辣牛肉粉", "香辣", "煮", ["瘦牛肉", "米粉", "青菜", "辣椒"]],
+  ["香辣蒸茄子肉末", "香辣", "蒸", ["茄子", "瘦肉末", "剁椒", "蒜"]],
+  ["麻辣牛肉汤", "麻辣", "煮", ["瘦牛肉", "大白菜", "花椒", "辣椒"]],
+  ["麻辣烤鸡腿", "麻辣", "烤", ["去皮鸡腿", "花椰菜", "花椒粉", "辣椒粉"]],
+  ["麻辣鱼片汤", "麻辣", "煮", ["无刺鱼片", "豆芽", "花椒", "辣椒"]],
+  ["麻辣烤虾仁", "麻辣", "烤", ["鲜虾仁", "西兰花", "花椒粉", "辣椒粉"]],
+  ["麻辣豆腐煲", "麻辣", "煮", ["嫩豆腐", "茄子", "花椒", "辣椒"]],
+  ["麻辣烤羊肉串", "麻辣", "烤", ["羊肉", "洋葱", "花椒粉", "辣椒粉"]],
+  ["麻辣鸭血汤", "麻辣", "煮", ["鸭血", "小白菜", "花椒", "辣椒"]],
+  ["麻辣蒸鸡翅", "麻辣", "蒸", ["鸡翅", "南瓜", "剁椒", "花椒"]],
+];
+
+cookMeals.push(
+  ...expandedFlavoredCookMeals.map(([name, flavor, method, ingredients], index) => ({
+    id: `cook-flavor-expanded-${index + 1}`,
+    mode: "cook" as const,
+    method,
+    name,
+    subtitle: `${flavor}口味，在家也能做`,
+    reason: "使用常见食材和固定做法，调味可按自己的耐受程度增减。",
+    tags: [flavor, method, "家常"],
+    time: method === "煮" ? "30 分钟" : "25 分钟",
+    ingredients,
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
+  })),
+);
+
+const provincialDeliveryMeals: Array<[string, ProvinceCuisine, string, string]> = [
+  ["广式烧腊饭", "广东", "烧腊饭", "选白切鸡或瘦叉烧，酱汁另装，配双份青菜。"],
+  ["艇仔粥", "广东", "粥品", "少盐，不加油条和胡椒，配蒸点。"],
+  ["豉汁蒸排骨饭", "广东", "蒸菜套餐", "少油少盐，豉汁减半，配原味青菜。"],
+  ["顺德鱼生粥", "广东", "粥品", "选择熟制鱼片，少盐，不加辣椒。"],
+  ["川味回锅肉饭", "四川", "盖饭", "微辣少油，辣椒和花椒减半，配青菜。"],
+  ["宫保鸡丁饭", "四川", "盖饭", "微辣，花生另装，少油少糖。"],
+  ["四川担担面", "四川", "汤面", "微麻微辣，少油，花椒减半。"],
+  ["川味酸菜鱼饭", "四川", "水煮套餐", "微辣少油，多配蔬菜。"],
+  ["湖南小炒黄牛肉饭", "湖南", "小炒套餐", "微辣少油，辣椒减半，配青菜。"],
+  ["剁椒蒸鱼饭", "湖南", "蒸菜套餐", "微辣，剁椒减半，酱汁少放。"],
+  ["农家一碗香饭", "湖南", "盖饭", "微辣少油，辣椒减半。"],
+  ["湘味辣椒炒肉饭", "湖南", "小炒套餐", "微辣少油，配双份蔬菜。"],
+  ["杭州酱鸭饭", "浙江", "盖饭", "酱汁减半，少糖，配青菜。"],
+  ["西湖牛肉羹配饭", "浙江", "汤饭套餐", "少盐少油，不加胡椒。"],
+  ["龙井虾仁饭", "浙江", "盖饭", "少油少盐，茶香清淡，配青菜。"],
+  ["雪菜黄鱼面", "浙江", "汤面", "少盐，雪菜减量，不加辣油。"],
+];
+
+deliveryMeals.push(
+  ...provincialDeliveryMeals.map(([name, cuisine, format, orderExtra], index) => ({
+    id: `delivery-province-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle: `${cuisine}风味，常见地方菜`,
+    reason: "按选择的省份菜系推荐常见菜品，可通过备注调整辣度和油盐。",
+    tags: [cuisine, "地方菜", "可备注"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const provincialCookMeals: Array<[string, ProvinceCuisine, CookingMethod, string[]]> = [
+  ["广式清蒸鱼", "广东", "蒸", ["鲈鱼", "菜心", "姜", "葱"]],
+  ["冬瓜瑶柱汤", "广东", "煮", ["冬瓜", "瑶柱", "姜", "小葱"]],
+  ["豉汁蒸排骨", "广东", "蒸", ["瘦排骨", "南瓜", "豆豉", "姜"]],
+  ["广东老火鸡汤", "广东", "煮", ["去皮鸡腿", "玉米", "胡萝卜", "姜"]],
+  ["川味水煮鱼", "四川", "煮", ["无刺鱼片", "大白菜", "花椒", "辣椒"]],
+  ["宫保烤鸡肉", "四川", "烤", ["鸡胸肉", "彩椒", "花椒", "花生"]],
+  ["四川麻婆豆腐", "四川", "煮", ["嫩豆腐", "瘦肉末", "花椒", "辣椒"]],
+  ["川味蒸茄子", "四川", "蒸", ["茄子", "瘦肉末", "豆瓣酱", "蒜"]],
+  ["剁椒蒸鱼", "湖南", "蒸", ["无刺鱼片", "娃娃菜", "剁椒", "姜"]],
+  ["湖南辣椒炒肉", "湖南", "煮", ["瘦肉片", "彩椒", "辣椒", "蒜"]],
+  ["湘味烤鸡翅", "湖南", "烤", ["鸡翅", "西兰花", "辣椒粉", "孜然"]],
+  ["湖南蒸腊味南瓜", "湖南", "蒸", ["腊肠", "南瓜", "豆豉", "葱"]],
+  ["龙井虾仁", "浙江", "煮", ["鲜虾仁", "龙井茶", "西兰花", "姜"]],
+  ["西湖牛肉羹", "浙江", "煮", ["瘦牛肉", "豆腐", "鸡蛋", "香菜"]],
+  ["杭帮烤鸡腿", "浙江", "烤", ["去皮鸡腿", "笋", "香菇", "酱油"]],
+  ["雪菜蒸黄鱼", "浙江", "蒸", ["黄鱼", "雪菜", "姜", "葱"]],
+];
+
+const additionalProvincialDeliveryMeals: Array<[string, ProvinceCuisine, string, string]> = [
+  ["扬州炒饭", "江苏", "炒饭", "少油少盐，虾仁和蔬菜多一些。"],
+  ["苏式红烧肉饭", "江苏", "盖饭", "选瘦一些的肉，酱汁减半，配青菜。"],
+  ["盐水鸭饭", "江苏", "卤味套餐", "去皮，少卤汁，配双份青菜。"],
+  ["蟹粉豆腐饭", "江苏", "盖饭", "少油少盐，酱汁适量。"],
+  ["鲁式葱烧海参饭", "山东", "盖饭", "少油少盐，葱段适量，配青菜。"],
+  ["山东把子肉饭", "山东", "盖饭", "选瘦肉，卤汁减半，配青菜。"],
+  ["德州扒鸡饭", "山东", "卤味套餐", "去皮，少卤汁，配青菜。"],
+  ["鲅鱼水饺", "山东", "面点", "少蘸料，不加辣椒油，配清汤。"],
+  ["佛跳墙套餐", "福建", "汤品套餐", "汤底少盐，配白米饭和青菜。"],
+  ["闽南姜母鸭饭", "福建", "盖饭", "鸭肉去皮，姜汤适量，少油。"],
+  ["福州鱼丸汤粉", "福建", "汤粉", "清汤少盐，不加辣油。"],
+  ["荔枝肉饭", "福建", "盖饭", "酱汁另装，少糖少油，配青菜。"],
+  ["徽州臭鳜鱼饭", "安徽", "盖饭", "少油少盐，配青菜。"],
+  ["黄山炖鸡饭", "安徽", "汤饭套餐", "去皮鸡肉，汤底少盐。"],
+  ["毛豆腐时蔬饭", "安徽", "盖饭", "少油，酱汁适量，配青菜。"],
+  ["徽州刀板香饭", "安徽", "盖饭", "少量腌肉，配双份青菜，少油少盐。"],
+];
+
+deliveryMeals.push(
+  ...additionalProvincialDeliveryMeals.map(([name, cuisine, format, orderExtra], index) => ({
+    id: `delivery-province-expanded-${index + 1}`,
+    mode: "delivery" as const,
+    name,
+    subtitle: `${cuisine}风味，常见地方菜`,
+    reason: "按选择的省份菜系推荐常见菜品，可通过备注调整辣度和油盐。",
+    tags: [cuisine, "地方菜", "可备注"],
+    time: "35 分钟",
+    format,
+    orderExtra,
+  })),
+);
+
+const additionalProvincialCookMeals: Array<[string, ProvinceCuisine, CookingMethod, string[]]> = [
+  ["扬州炒饭", "江苏", "炒", ["米饭", "鲜虾仁", "鸡蛋", "胡萝卜"]],
+  ["苏式红烧鸡腿", "江苏", "煮", ["去皮鸡腿", "香菇", "酱油", "姜"]],
+  ["盐水鸭", "江苏", "煮", ["鸭腿", "姜", "葱", "小白菜"]],
+  ["蟹粉蒸豆腐", "江苏", "蒸", ["嫩豆腐", "蟹肉", "姜", "小葱"]],
+  ["鲁式葱烧海参", "山东", "煮", ["海参", "葱", "小白菜", "姜"]],
+  ["山东烤鸡腿", "山东", "烤", ["去皮鸡腿", "土豆", "洋葱", "黑胡椒"]],
+  ["鲅鱼水饺", "山东", "煮", ["鲅鱼馅", "饺子皮", "姜", "小葱"]],
+  ["葱烧豆腐", "山东", "煮", ["老豆腐", "葱", "香菇", "酱油"]],
+  ["闽南姜母鸭", "福建", "煮", ["鸭腿", "老姜", "香菇", "小白菜"]],
+  ["福建蒸鱼丸", "福建", "蒸", ["鱼丸", "嫩豆腐", "姜", "葱"]],
+  ["闽式烤鱿鱼", "福建", "烤", ["鱿鱼", "彩椒", "姜", "孜然"]],
+  ["荔枝肉", "福建", "炒", ["瘦肉片", "菠萝", "彩椒", "姜"]],
+  ["徽州炖鸡", "安徽", "煮", ["去皮鸡腿", "香菇", "笋", "姜"]],
+  ["徽州蒸臭鳜鱼", "安徽", "蒸", ["鳜鱼", "雪菜", "姜", "葱"]],
+  ["毛豆腐烤时蔬", "安徽", "烤", ["毛豆腐", "西兰花", "胡萝卜", "黑胡椒"]],
+  ["徽式腌肉蒸南瓜", "安徽", "蒸", ["腌肉", "南瓜", "姜", "葱"]],
+];
+
+cookMeals.push(
+  ...additionalProvincialCookMeals.map(([name, cuisine, method, ingredients], index) => ({
+    id: `cook-province-expanded-${index + 1}`,
+    mode: "cook" as const,
+    method,
+    name,
+    subtitle: `${cuisine}风味，在家完成`,
+    reason: "使用常见食材和固定做法，可按自己的口味调整调料用量。",
+    tags: [cuisine, "地方菜", method],
+    time: method === "煮" ? "30 分钟" : "25 分钟",
+    ingredients,
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
+  })),
+);
+
+cookMeals.push(
+  ...provincialCookMeals.map(([name, cuisine, method, ingredients], index) => ({
+    id: `cook-province-${index + 1}`,
+    mode: "cook" as const,
+    method,
+    name,
+    subtitle: `${cuisine}风味，在家完成`,
+    reason: "使用常见食材和固定做法，可按自己的口味调整调料用量。",
+    tags: [cuisine, "地方菜", method],
+    time: method === "煮" ? "30 分钟" : "25 分钟",
+    ingredients,
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
+  })),
+);
+
+cookMeals.push(
+  ...flavoredCookMeals.map(([name, flavor, method, ingredients], index) => ({
+    id: `cook-flavor-${index + 1}`,
+    mode: "cook" as const,
+    method,
+    name,
+    subtitle: `${flavor}口味，在家也能做`,
+    reason: "使用常见食材和固定做法，调味可按自己的耐受程度增减。",
+    tags: [flavor, method, "家常"],
+    time: method === "煮" ? "30 分钟" : "25 分钟",
+    ingredients,
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
+  })),
+);
+
 export function pickMeal(
   filter: MealFilter,
   previousId?: string,
@@ -766,22 +1065,39 @@ export function pickMeal(
   goal: NutritionGoal = "daily",
   mealTime: MealTime = "lunch",
   avoidedIngredient?: AvoidedIngredient,
+  flavor: Flavor = "不限",
+  cuisine: ProvinceCuisine = "不限",
 ): Meal {
   const mode =
     filter === "any" ? (random() < 0.5 ? "delivery" : "cook") : filter;
   const source = mode === "delivery" ? deliveryMeals : cookMeals;
   const mealTimePool = source.filter((meal) => matchesMealTime(meal, mealTime));
   const timeCandidates = mealTimePool.length ? mealTimePool : source;
-  const goalPool = timeCandidates.filter((meal) => matchesGoal(meal, goal));
-  const goalCandidates = goalPool.length ? goalPool : timeCandidates;
+  const cuisinePool = timeCandidates.filter((meal) => matchesCuisine(meal, cuisine));
+  const cuisineCandidates = cuisinePool.length ? cuisinePool : timeCandidates;
+  const goalPool = cuisineCandidates.filter((meal) => matchesGoal(meal, goal));
+  const goalCandidates = goalPool.length ? goalPool : cuisineCandidates;
+  const flavorPool = goalCandidates.filter((meal) => matchesFlavor(meal, flavor));
+  const flavorCandidates = flavorPool.length ? flavorPool : goalCandidates;
   const candidates = avoidedIngredient
-    ? goalCandidates.filter((meal) => !containsIngredient(meal, avoidedIngredient))
-    : goalCandidates;
+    ? flavorCandidates.filter((meal) => !containsIngredient(meal, avoidedIngredient))
+    : flavorCandidates;
   const available = candidates.filter((meal) => meal.id !== previousId);
   const pool = available.length ? available : candidates;
   const index = Math.min(Math.floor(random() * pool.length), pool.length - 1);
 
   return pool[index];
+}
+
+function matchesFlavor(meal: Meal, flavor: Flavor): boolean {
+  if (flavor === "不限") return true;
+  if (flavor === "清淡") return !["家常", "酸甜", "香辣", "麻辣"].some((tag) => meal.tags.includes(tag));
+
+  return meal.tags.includes(flavor);
+}
+
+function matchesCuisine(meal: Meal, cuisine: ProvinceCuisine): boolean {
+  return cuisine === "不限" || meal.tags.includes(cuisine);
 }
 
 function containsIngredient(meal: Meal, ingredient: AvoidedIngredient): boolean {
@@ -801,15 +1117,24 @@ function containsIngredient(meal: Meal, ingredient: AvoidedIngredient): boolean 
     牛奶: /牛奶|奶酪|酸奶/,
     麸质: /面|粉|肠粉|燕麦/,
     芝麻: /芝麻/,
+    羊肉: /羊/,
+    鸭肉: /鸭/,
+    内脏: /猪肝|鸭血|血旺|肚|肠|内脏/,
+    香菜: /香菜/,
+    葱: /葱/,
+    蒜: /蒜/,
+    辣椒: /辣椒|剁椒|辣子|辣油/,
+    菌菇: /香菇|口蘑|白玉菇|金针菇|菌菇/,
+    茄子: /茄子/,
   };
 
   return patterns[ingredient].test(text);
 }
 
 function matchesMealTime(meal: Meal, mealTime: MealTime): boolean {
-  if (mealTime !== "breakfast") return true;
-
-  return meal.id.startsWith("breakfast-");
+  return mealTime === "breakfast"
+    ? meal.id.startsWith("breakfast-")
+    : !meal.id.startsWith("breakfast-");
 }
 
 function matchesGoal(meal: Meal, goal: NutritionGoal): boolean {
@@ -856,7 +1181,7 @@ const ingredientWeights: Array<[RegExp, number]> = [
   [/豆腐/, 180],
   [/鸡蛋/, 100],
   [/南瓜|山药|玉米/, 120],
-  [/姜|葱|香草|黑胡椒|芝麻/, 10],
+  [/姜|葱|蒜|香草|黑胡椒|花椒|辣椒|辣椒粉|花椒粉|孜然|剁椒|芝麻/, 10],
 ];
 
 export function getIngredientPortions(meal: CookMeal): string[] {

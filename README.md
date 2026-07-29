@@ -1,98 +1,41 @@
-# vinext-starter
+# 今日食乜
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+一个帮你决定“今天吃什么”的小工具。选择用餐方式和个性化偏好后，页面每次只推荐一道菜。
 
-## Prerequisites
+## 怎么用
 
-- Node.js `>=22.13.0`
+1. 选择“都可以”“点外卖”或“自己做”。
+2. 打开“更多个性化设置”，按需选择餐次、营养目标、口味和忌口。
+3. 点击“替我拍板”；不合胃口就点“再来一个”。
+4. 外卖菜谱可复制下单备注；在家做菜谱可展开查看食材用量和步骤。
 
-## Quick Start
+## 筛选规则
+
+- 餐次：早餐只从早餐菜谱中推荐；午餐、晚餐不会推荐早餐菜谱。
+- 口味：默认“不限”，也可以选择清淡、家常、酸甜、香辣或麻辣。
+- 菜系地区：默认“不限”，支持八大菜系对应的广东、四川、湖南、浙江、江苏、山东、福建、安徽；地区筛选优先于口味筛选。
+- 营养目标：增肌和减脂优先推荐蛋白质更高的菜谱；减脂会避开部分高脂食材。
+- 忌口：按菜谱中已知的食材、菜名和下单备注筛选。严重过敏请向商家确认交叉接触风险。
+
+目前包含 354 道人工整理菜谱：174 道外卖、180 道在家做。菜谱覆盖蒸、煮、炒、烤等做法，以及多种常见口味和八大菜系。
+
+## 本地运行
+
+需要 Node.js 22.13 或更高版本。
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+常用命令：
 
-## Included Shape
+- `npm run build`：创建生产构建
+- `npm test`：构建并运行菜谱和页面测试
+- `npm run lint`：检查代码风格
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+## 项目结构
 
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+- `app/page.tsx`：页面与筛选控件
+- `app/menu-data.ts`：菜谱、筛选和营养估算逻辑
+- `tests/`：菜谱筛选与页面回归测试

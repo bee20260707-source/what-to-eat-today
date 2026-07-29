@@ -8,22 +8,45 @@ import {
   pickMeal,
   type CookMeal,
   type AvoidedIngredient,
+  type Flavor,
   type Meal,
   type MealFilter,
   type MealTime,
   type NutritionGoal,
+  type ProvinceCuisine,
 } from "./menu-data";
 
 const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
   { value: "any", label: "都可以", hint: "交给运气" },
   { value: "delivery", label: "点外卖", hint: "轻松一点" },
-  { value: "cook", label: "自己做", hint: "蒸 · 煮 · 烤" },
+  { value: "cook", label: "自己做", hint: "蒸 · 煮 · 炒 · 烤" },
 ];
 
 const GOALS: Array<{ value: NutritionGoal; label: string; hint: string }> = [
   { value: "daily", label: "日常吃", hint: "均衡舒服" },
   { value: "muscle", label: "增肌", hint: "优先高蛋白" },
   { value: "fat_loss", label: "减脂", hint: "优先瘦蛋白" },
+];
+
+const FLAVORS: Array<{ value: Flavor; label: string; hint: string }> = [
+  { value: "不限", label: "不限", hint: "所有口味" },
+  { value: "清淡", label: "清淡", hint: "少油少盐" },
+  { value: "家常", label: "家常", hint: "咸鲜下饭" },
+  { value: "酸甜", label: "酸甜", hint: "番茄果香" },
+  { value: "香辣", label: "香辣", hint: "微辣开胃" },
+  { value: "麻辣", label: "麻辣", hint: "花椒辣香" },
+];
+
+const CUISINES: Array<{ value: ProvinceCuisine; label: string; hint: string }> = [
+  { value: "不限", label: "不限", hint: "全国口味" },
+  { value: "广东", label: "广东", hint: "粤菜清鲜" },
+  { value: "四川", label: "四川", hint: "麻辣鲜香" },
+  { value: "湖南", label: "湖南", hint: "香辣下饭" },
+  { value: "浙江", label: "浙江", hint: "江南清鲜" },
+  { value: "江苏", label: "江苏", hint: "淮扬清鲜" },
+  { value: "山东", label: "山东", hint: "鲁菜醇厚" },
+  { value: "福建", label: "福建", hint: "闽菜鲜甜" },
+  { value: "安徽", label: "安徽", hint: "徽菜浓香" },
 ];
 
 const MEAL_TIMES: Array<{ value: MealTime; label: string; hint: string }> = [
@@ -40,7 +63,8 @@ const MEAL_TIME_COPY: Record<MealTime, { title: string; eyebrow: string }> = {
 
 const AVOIDED_INGREDIENTS: AvoidedIngredient[] = [
   "鸡肉", "牛肉", "猪肉", "海鲜", "虾", "鱼类", "贝类", "鸡蛋", "豆制品",
-  "花生", "坚果", "牛奶", "麸质", "芝麻",
+  "花生", "坚果", "牛奶", "麸质", "芝麻", "羊肉", "鸭肉", "内脏", "香菜",
+  "葱", "蒜", "辣椒", "菌菇", "茄子",
 ];
 
 const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
@@ -105,6 +129,8 @@ export default function Home() {
   const [filter, setFilter] = useState<MealFilter>("any");
   const [mealTime, setMealTime] = useState<MealTime>("lunch");
   const [goal, setGoal] = useState<NutritionGoal>("daily");
+  const [flavor, setFlavor] = useState<Flavor>("不限");
+  const [cuisine, setCuisine] = useState<ProvinceCuisine>("不限");
   const [meal, setMeal] = useState<Meal | null>(null);
   const [copied, setCopied] = useState(false);
   const [today, setToday] = useState("今天");
@@ -128,6 +154,8 @@ export default function Home() {
         goal,
         mealTime,
         avoidanceEnabled ? avoidedIngredient : undefined,
+        flavor,
+        cuisine,
       ),
     );
     setCopied(false);
@@ -170,20 +198,20 @@ export default function Home() {
             吃点<span>舒服的。</span>
           </h1>
           <p className="intro">
-            少油、少盐、不辣。每次只给一个答案，
+            按今天的口味，给你一个答案，
             <br className="desktop-break" />
             帮你把午饭这件小事轻轻定下来。
           </p>
 
-          <div className="taste-card" aria-label="固定口味偏好">
+          <div className="taste-card" aria-label="当前口味偏好">
             <span className="taste-icon" aria-hidden="true">
               ◒
             </span>
             <div>
               <strong>你的口味</strong>
-              <p>清淡 · 鲜味 · 不辣</p>
+              <p>{FLAVORS.find((item) => item.value === flavor)?.hint}</p>
             </div>
-            <span className="cantonese-tag">广东胃友好</span>
+            <span className="cantonese-tag">{flavor}</span>
           </div>
         </div>
 
@@ -258,6 +286,48 @@ export default function Home() {
                 </div>
               </fieldset>
 
+              <fieldset className="goal-fieldset">
+                <legend>今天想吃什么口味？</legend>
+                <div className="mode-switcher">
+                  {FLAVORS.map((item) => (
+                    <button
+                      className={flavor === item.value ? "active" : ""}
+                      key={item.value}
+                      type="button"
+                      aria-pressed={flavor === item.value}
+                      onClick={() => {
+                        setFlavor(item.value);
+                        setMeal(null);
+                      }}
+                    >
+                      <strong>{item.label}</strong>
+                      <span>{item.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="goal-fieldset">
+                <legend>想吃哪个省份的菜？</legend>
+                <div className="mode-switcher">
+                  {CUISINES.map((item) => (
+                    <button
+                      className={cuisine === item.value ? "active" : ""}
+                      key={item.value}
+                      type="button"
+                      aria-pressed={cuisine === item.value}
+                      onClick={() => {
+                        setCuisine(item.value);
+                        setMeal(null);
+                      }}
+                    >
+                      <strong>{item.label}</strong>
+                      <span>{item.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
               <div className={avoidanceEnabled ? "avoidance-control active" : "avoidance-control"}>
                 <div className="avoidance-heading">
                   <strong>忌口食物</strong>
@@ -291,7 +361,7 @@ export default function Home() {
                         ))}
                       </select>
                     </label>
-                    <p className="avoidance-note">仅按菜谱已知食材筛选；如有严重过敏，请向商家确认交叉接触风险。</p>
+                    <p className="avoidance-note">仅按菜谱已知食材筛选；严重过敏请向商家确认交叉接触风险，口味型忌口也建议在备注中说明。</p>
                   </>
                 )}
               </div>
