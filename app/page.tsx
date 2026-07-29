@@ -216,6 +216,13 @@ export default function Home() {
         </div>
 
         <div className="decision-card">
+          <div className="hero-dish">
+            <img
+              src="/images/tomato-beef-rice-hero.png"
+              alt="热气腾腾的番茄牛肉煎蛋饭"
+            />
+            <span>今日热荐 · 趁热吃</span>
+          </div>
           <div className="card-topline">
             <span>01</span>
             <i />
