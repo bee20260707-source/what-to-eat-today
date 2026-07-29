@@ -15,6 +15,11 @@ import {
   type NutritionGoal,
   type ProvinceCuisine,
 } from "./menu-data";
+import {
+  DELIVERY_PLATFORMS,
+  getDeliveryOrderText,
+  type DeliveryPlatform,
+} from "./delivery-platforms";
 
 const FILTERS: Array<{ value: MealFilter; label: string; hint: string }> = [
   { value: "any", label: "都可以", hint: "交给运气" },
@@ -139,6 +144,9 @@ export default function Home() {
   const [avoidanceEnabled, setAvoidanceEnabled] = useState(false);
   const [avoidedIngredient, setAvoidedIngredient] = useState<AvoidedIngredient>("海鲜");
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [platformPickerOpen, setPlatformPickerOpen] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState<string | null>(null);
+  const [deliveryText, setDeliveryText] = useState("");
   const nutrition = meal ? getNutritionEstimate(meal) : null;
 
   useEffect(() => {
@@ -159,6 +167,9 @@ export default function Home() {
       ),
     );
     setCopied(false);
+    setDeliveryStatus(null);
+    setDeliveryText("");
+    setPlatformPickerOpen(false);
   }
 
   async function copyOrderNote() {
@@ -169,6 +180,28 @@ export default function Home() {
     } catch {
       setCopied(false);
     }
+  }
+
+  async function chooseDeliveryPlatform(platform: DeliveryPlatform) {
+    if (!meal || meal.mode !== "delivery") return;
+
+    const orderText = getDeliveryOrderText(meal);
+    setPlatformPickerOpen(false);
+    setDeliveryText(orderText);
+
+    try {
+      await navigator.clipboard.writeText(orderText);
+    } catch {
+      setDeliveryStatus(`无法自动复制。${platform.guide}`);
+      return;
+    }
+
+    if (platform.officialLaunchUrl) {
+      window.location.assign(platform.officialLaunchUrl);
+      return;
+    }
+
+    setDeliveryStatus(`已复制菜名和备注。${platform.guide}`);
   }
 
   return (
@@ -478,6 +511,25 @@ export default function Home() {
                         {copied ? "已复制 ✓" : "复制备注"}
                       </button>
                     </div>
+                    <button
+                      className="delivery-action"
+                      type="button"
+                      onClick={() => {
+                        setDeliveryStatus(null);
+                        setPlatformPickerOpen(true);
+                      }}
+                    >
+                      去下单
+                    </button>
+                    {deliveryStatus && (
+                      <p className="delivery-status" role="status">{deliveryStatus}</p>
+                    )}
+                    {deliveryText && (
+                      <label className="delivery-copy-text">
+                        <span>已准备的下单内容</span>
+                        <textarea readOnly value={deliveryText} />
+                      </label>
+                    )}
                   </div>
                 </details>
               ) : (
@@ -512,6 +564,34 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {platformPickerOpen && meal?.mode === "delivery" && (
+        <div className="platform-picker-backdrop" role="presentation">
+          <section
+            className="platform-picker"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="platform-picker-title"
+          >
+            <div>
+              <p className="detail-label">复制并继续</p>
+              <h2 id="platform-picker-title">去哪个平台下单？</h2>
+              <p>将复制“{meal.name}”和下单备注，再按平台提示继续。</p>
+            </div>
+            <div className="platform-options">
+              {DELIVERY_PLATFORMS.map((platform) => (
+                <button key={platform.id} type="button" onClick={() => chooseDeliveryPlatform(platform)}>
+                  <strong>{platform.name}</strong>
+                  <span>{platform.guide}</span>
+                </button>
+              ))}
+            </div>
+            <button className="platform-cancel" type="button" onClick={() => setPlatformPickerOpen(false)}>
+              先不下单
+            </button>
+          </section>
+        </div>
+      )}
 
       <footer>
         <p>好好吃饭，是今天最小也最确定的事。</p>

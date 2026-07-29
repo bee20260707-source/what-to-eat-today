@@ -18,6 +18,37 @@ async function loadMenuModule() {
   return import(`data:text/javascript;base64,${encoded}`);
 }
 
+async function loadDeliveryPlatformsModule() {
+  const [menuSource, platformSource] = await Promise.all([
+    readFile(new URL("../app/menu-data.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/delivery-platforms.ts", import.meta.url), "utf8"),
+  ]);
+  const compilerOptions = {
+    module: ts.ModuleKind.ES2022,
+    target: ts.ScriptTarget.ES2022,
+  };
+  const menuOutput = ts.transpileModule(menuSource, { compilerOptions }).outputText;
+  const menuUrl = `data:text/javascript;base64,${Buffer.from(menuOutput).toString("base64")}`;
+  const platformOutput = ts.transpileModule(platformSource, { compilerOptions }).outputText
+    .replace('from "./menu-data";', `from "${menuUrl}";`);
+
+  return import(`data:text/javascript;base64,${Buffer.from(platformOutput).toString("base64")}`);
+}
+
+test("prepares complete, platform-neutral delivery copy", async () => {
+  const [{ deliveryMeals }, { DELIVERY_PLATFORMS, getDeliveryOrderText }] = await Promise.all([
+    loadMenuModule(),
+    loadDeliveryPlatformsModule(),
+  ]);
+  const orderText = getDeliveryOrderText(deliveryMeals[0]);
+
+  assert.deepEqual(DELIVERY_PLATFORMS.map((platform) => platform.name), ["美团", "淘宝闪购（饿了么）"]);
+  assert.match(orderText, new RegExp(deliveryMeals[0].name));
+  assert.match(orderText, new RegExp(deliveryMeals[0].format));
+  assert.match(orderText, /下单备注：少油少盐，酱汁分开，不要辣/);
+  assert.ok(DELIVERY_PLATFORMS.every((platform) => !platform.officialLaunchUrl));
+});
+
 test("contains a curated set of delivery and cooking choices", async () => {
   const { deliveryMeals, cookMeals } = await loadMenuModule();
 
