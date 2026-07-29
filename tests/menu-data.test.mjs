@@ -18,12 +18,12 @@ async function loadMenuModule() {
   return import(`data:text/javascript;base64,${encoded}`);
 }
 
-test("contains 3,000 delivery and 5,000 cooking choices", async () => {
+test("contains a curated set of delivery and cooking choices", async () => {
   const { deliveryMeals, cookMeals } = await loadMenuModule();
 
-  assert.ok(deliveryMeals.length >= 3_000);
-  assert.ok(cookMeals.length >= 5_000);
-  assert.ok([...deliveryMeals, ...cookMeals].length >= 8_000);
+  assert.ok(deliveryMeals.length >= 80);
+  assert.ok(cookMeals.length >= 110);
+  assert.ok([...deliveryMeals, ...cookMeals].length >= 190);
   assert.equal(
     new Set([...deliveryMeals, ...cookMeals].map((meal) => meal.id)).size,
     deliveryMeals.length + cookMeals.length,
@@ -62,19 +62,6 @@ test("cooking choices only use the allowed methods", async () => {
   }
 });
 
-test("generated cooking choices use screened ingredient pairings", async () => {
-  const { cookMeals, isCompatibleCookingPair } = await loadMenuModule();
-  const generated = cookMeals.filter((meal) => /^(cook-catalog|cook-expanded|cook-large)-/.test(meal.id));
-
-  assert.ok(generated.length >= 5_000);
-  for (const meal of generated) {
-    assert.ok(isCompatibleCookingPair(meal.ingredients[0], meal.ingredients[1]), meal.name);
-    assert.ok(meal.tags.includes("经典搭配") || meal.tags.includes("尝鲜搭配"), meal.name);
-    assert.equal(meal.steps.length, 5, meal.name);
-    assert.match(meal.steps[3], /最厚处|较厚处|中心/, meal.name);
-  }
-});
-
 test("picking respects mode and avoids an immediate repeat", async () => {
   const { pickMeal, deliveryMeals, cookMeals } = await loadMenuModule();
   const firstDelivery = pickMeal("delivery", undefined, () => 0);
@@ -90,8 +77,8 @@ test("picking respects mode and avoids an immediate repeat", async () => {
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "delivery");
   values = [0.8, 0];
   assert.equal(pickMeal("any", undefined, () => values.shift() ?? 0).mode, "cook");
-  assert.ok(deliveryMeals.length >= 3_000);
-  assert.ok(cookMeals.length >= 5_000);
+  assert.ok(deliveryMeals.length >= 80);
+  assert.ok(cookMeals.length >= 110);
 });
 
 test("picking supports muscle gain and fat loss goals", async () => {

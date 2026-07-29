@@ -257,36 +257,6 @@ deliveryMeals.push(
   })),
 );
 
-const lightMains = [
-  "姜葱鲈鱼", "番茄鳕鱼", "白灼虾仁", "香菇鸡胸", "迷迭香鸡腿", "黑椒牛肉",
-  "芹菜瘦肉", "菜心鱼片", "玉米虾仁", "菌菇豆腐", "番茄鸡蛋", "肉末蒸蛋",
-  "陈皮鸡肉", "山药肉饼", "清炖鸡肉", "萝卜牛肉", "海带豆腐", "玉米鸡肉",
-  "芦笋豆腐", "清蒸带子", "白灼鱿鱼", "莲藕排骨", "番茄肉末", "香草三文鱼",
-  "菠萝鸡肉",
-] as const;
-
-const lightSides = [
-  "菜心", "西兰花", "生菜", "娃娃菜", "菠菜", "油麦菜", "西葫芦", "芦笋",
-  "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药", "玉米", "香菇",
-  "白玉菇", "花椰菜", "番薯叶", "小白菜", "番茄", "菜花",
-] as const;
-
-deliveryMeals.push(
-  ...lightMains.flatMap((main, mainIndex) =>
-    lightSides.map((side, sideIndex) => ({
-      id: `delivery-catalog-${mainIndex + 1}-${sideIndex + 1}`,
-      mode: "delivery" as const,
-      name: `${main}配${side}饭`,
-      subtitle: "固定清淡搭配，安心点单",
-      reason: "主菜与时蔬均采用清蒸、白灼或清汤做法，口味轻而不单调。",
-      tags: ["少油", "少盐", "不辣"],
-      time: "30 分钟",
-      format: "清淡套餐",
-      orderExtra: "少油少盐，酱汁分开，不要辣椒，配白米饭。",
-    })),
-  ),
-);
-
 export const cookMeals: CookMeal[] = [
   {
     id: "cook-steamed-sea-bass",
@@ -562,66 +532,53 @@ cookMeals.push(
   })),
 );
 
-const wateryVegetables = /菜心|生菜|小白菜|娃娃菜|菠菜|油麦菜|冬瓜|丝瓜|番薯叶|苋菜|芥蓝|豆苗|小油菜/;
-const firmVegetables = /西兰花|芦笋|西葫芦|花椰菜|南瓜|胡萝卜|白萝卜|山药|玉米|香菇|白玉菇|菜花|茄子|莲藕|土豆|红薯|紫薯|荷兰豆|秋葵/;
+const everydayCookMeals: Array<[string, CookingMethod, string[]]> = [
+  ["清蒸鲈鱼豆腐", "蒸", ["鲈鱼柳", "嫩豆腐", "姜", "菜心"]],
+  ["香菇蒸鸡肉", "蒸", ["鸡胸肉", "香菇", "姜", "西兰花"]],
+  ["冬瓜蒸肉饼", "蒸", ["瘦肉末", "冬瓜", "姜", "小葱"]],
+  ["蒸茄子肉末", "蒸", ["茄子", "瘦肉末", "姜", "米饭"]],
+  ["蒸豆腐牛肉片", "蒸", ["嫩豆腐", "瘦牛肉", "姜", "菜心"]],
+  ["蒸南瓜鸡肉", "蒸", ["南瓜", "去皮鸡腿", "姜", "生菜"]],
+  ["蒸丝瓜虾仁", "蒸", ["丝瓜", "鲜虾仁", "姜", "米饭"]],
+  ["蒸娃娃菜鱼片", "蒸", ["娃娃菜", "无刺鱼片", "姜", "小葱"]],
+  ["蒸玉米肉饼", "蒸", ["瘦肉末", "玉米", "姜", "菜心"]],
+  ["蒸山药鸡肉", "蒸", ["山药", "鸡胸肉", "姜", "西兰花"]],
+  ["番茄牛肉汤", "煮", ["番茄", "瘦牛肉", "姜", "米饭"]],
+  ["冬瓜鸡肉汤", "煮", ["冬瓜", "去皮鸡腿", "姜", "小葱"]],
+  ["丝瓜鱼片汤", "煮", ["丝瓜", "无刺鱼片", "姜", "米饭"]],
+  ["白菜肉丸汤", "煮", ["大白菜", "鸡肉丸", "姜", "米饭"]],
+  ["萝卜鸡肉汤", "煮", ["白萝卜", "鸡胸肉", "姜", "小葱"]],
+  ["菌菇牛肉汤", "煮", ["白玉菇", "瘦牛肉", "姜", "米饭"]],
+  ["青菜豆腐肉片汤", "煮", ["青菜", "瘦肉片", "嫩豆腐", "姜"]],
+  ["玉米鱼片粥", "煮", ["米饭", "无刺鱼片", "玉米", "姜丝"]],
+  ["小白菜虾仁面", "煮", ["挂面", "鲜虾仁", "小白菜", "姜"]],
+  ["番茄鸡蛋面", "煮", ["挂面", "鸡蛋", "番茄", "小葱"]],
+  ["烤鸡胸西兰花", "烤", ["鸡胸肉", "西兰花", "迷迭香", "小番茄"]],
+  ["烤鳕鱼南瓜", "烤", ["鳕鱼", "南瓜", "姜", "黑胡椒"]],
+  ["烤牛肉彩椒", "烤", ["瘦牛肉", "彩椒", "口蘑", "黑胡椒"]],
+  ["烤虾仁西葫芦", "烤", ["鲜虾仁", "西葫芦", "姜", "黑胡椒"]],
+  ["烤豆腐玉米", "烤", ["老豆腐", "玉米", "胡萝卜", "芝麻"]],
+  ["烤鲈鱼番茄", "烤", ["鲈鱼柳", "小番茄", "姜", "香草"]],
+  ["烤鸡腿花椰菜", "烤", ["去皮鸡腿", "花椰菜", "迷迭香", "胡萝卜"]],
+  ["烤三文鱼芦笋", "烤", ["三文鱼", "芦笋", "柠檬皮", "黑胡椒"]],
+  ["烤茄子鸡蛋", "烤", ["茄子", "鸡蛋", "小番茄", "黑胡椒"]],
+  ["烤山药豆腐", "烤", ["老豆腐", "山药", "西兰花", "芝麻"]],
+];
 
-export function isCompatibleCookingPair(main: string, side: string): boolean {
-  if (main.includes(side)) return false;
-
-  const duplicatePairs: Array<[RegExp, RegExp]> = [
-    [/番茄/, /番茄/],
-    [/玉米/, /玉米/],
-    [/山药/, /山药/],
-    [/海带/, /海带/],
-    [/莲藕/, /莲藕/],
-    [/丝瓜/, /丝瓜/],
-    [/南瓜/, /南瓜/],
-    [/西兰花/, /西兰花/],
-    [/花椰菜/, /花椰菜|菜花/],
-  ];
-
-  if (duplicatePairs.some(([mainPattern, sidePattern]) => mainPattern.test(main) && sidePattern.test(side))) {
-    return false;
-  }
-
-  return !(/鲈鱼|鳕鱼|鲳鱼|鱼片|三文鱼|带子|鱿鱼/.test(main) && /苦瓜|芹菜|西芹/.test(side));
-}
-
-function getCookingMethod(main: string, side: string, seed: number): CookingMethod {
-  if (wateryVegetables.test(side)) {
-    return /鱼|带子|鱿鱼/.test(main) ? "蒸" : "煮";
-  }
-
-  if (firmVegetables.test(side)) {
-    return /鸡蛋|豆腐/.test(main) ? "蒸" : "烤";
-  }
-
-  return ["蒸", "煮", "烤"][seed % 3] as CookingMethod;
-}
-
-function getPairingLabel(main: string, side: string): "经典搭配" | "尝鲜搭配" {
-  if (/菜心|西兰花|小白菜|娃娃菜|芦笋|香菇|花椰菜|胡萝卜/.test(side)) {
-    return "经典搭配";
-  }
-
-  return /鱼|鸡|牛|虾|瘦肉|豆腐|鸡蛋/.test(main) ? "尝鲜搭配" : "经典搭配";
-}
-
-function getCookRecipeName(method: CookingMethod, main: string, side: string, style = ""): string {
-  const existingMethod = main.match(/^(清蒸|白灼|清炖)/)?.[1];
-  const matchingMethod =
-    (existingMethod === "清蒸" && method === "蒸") ||
-    (existingMethod === "白灼" && method === "煮") ||
-    (existingMethod === "清炖" && method === "煮");
-  const baseMain = main.replace(/^(清蒸|白灼|清炖)/, "");
-
-  return `${style}${matchingMethod ? main : `${method}${baseMain}`}配${side}`;
-}
-
-function getDeliveryRecipeName(style: string, main: string, side: string): string {
-  const baseMain = main.replace(/^(少油)?清炒|^少油炒/, "");
-  return `${style}${baseMain}配${side}饭`;
-}
+cookMeals.push(
+  ...everydayCookMeals.map(([name, method, ingredients], index) => ({
+    id: `cook-everyday-${index + 1}`,
+    mode: "cook" as const,
+    method,
+    name,
+    subtitle: "家常食材，今天就能做",
+    reason: "食材和搭配固定清楚，按蒸、煮或空气炸锅做法完成一餐。",
+    tags: [method, "家常", "不辣"],
+    time: method === "煮" ? "30 分钟" : "25 分钟",
+    ingredients,
+    steps: getDetailedCookingSteps(ingredients[0], ingredients[1], method, ingredients[2]),
+  })),
+);
 
 function getVisualDoneness(main: string, side: string): string {
   const ingredients = `${main} ${side}`;
@@ -666,30 +623,6 @@ function getDetailedCookingSteps(main: string, side: string, method: CookingMeth
     finish,
   ];
 }
-
-cookMeals.push(
-  ...lightMains.flatMap((main, mainIndex) =>
-    lightSides.flatMap((side, sideIndex) => {
-      if (!isCompatibleCookingPair(main, side)) return [];
-      const method = getCookingMethod(main, side, mainIndex + sideIndex);
-      const ingredients = [main, side, "姜", "米饭"];
-      const pairingLabel = getPairingLabel(main, side);
-
-      return {
-        id: `cook-catalog-${mainIndex + 1}-${sideIndex + 1}`,
-        mode: "cook" as const,
-        method,
-        name: getCookRecipeName(method, main, side),
-        subtitle: `${pairingLabel}，简单开饭`,
-        reason: "按食材口感和常见家常做法筛选搭配；用蒸、煮或空气炸锅控制用油，不做辣口。",
-        tags: [method, pairingLabel, "少油", "不辣"],
-        time: method === "煮" ? "30 分钟" : "25 分钟",
-        ingredients,
-        steps: getDetailedCookingSteps(main, side, method),
-      };
-    }),
-  ),
-);
 
 const breakfastDeliveryMeals: Array<[string, string, string]> = [
   ["白粥配水煮蛋", "粥品", "白粥少盐，水煮蛋一个，不要油条。"],
@@ -764,74 +697,6 @@ cookMeals.push(
   })),
 );
 
-const deliveryMenuMains = [
-  "清炒鸡肉", "清炒牛肉", "清炒虾仁", "清炒番茄鸡蛋", "清炒肉末",
-  "清炒豆腐", "清炒瘦肉", "清炒玉米鸡肉", "少油炒鲈鱼", "清炒牛肉片",
-  "清炒丝瓜鸡蛋", "清炒山药肉片", "清炒海带豆腐", "清炒带子", "清炒鱿鱼",
-  "清炒南瓜鸡肉", "清炒鱼片", "清炒莲藕肉片", "清炒芦笋牛肉", "清炒番茄虾仁",
-] as const;
-
-const deliveryMenuSides = [
-  "菜心", "西兰花", "生菜", "小白菜", "娃娃菜", "菠菜", "油麦菜", "芦笋",
-  "西葫芦", "花椰菜", "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药",
-  "玉米", "香菇", "白玉菇", "番茄",
-] as const;
-
-deliveryMeals.push(
-  ...deliveryMenuMains.flatMap((main, mainIndex) =>
-    deliveryMenuSides.map((side, sideIndex) => ({
-      id: `delivery-expanded-${mainIndex + 1}-${sideIndex + 1}`,
-      mode: "delivery" as const,
-      name: `${main}配${side}饭`,
-      subtitle: "少油快炒，也能吃得舒服",
-      reason: "以少油快炒为主，保留主菜和时蔬的口感，搭配成一餐。",
-      tags: ["少油炒菜", "少盐", "不辣"],
-      time: "30 分钟",
-      format: "少油炒菜套餐",
-      orderExtra: "少油少盐快炒，不要辣椒，酱汁少放，配白米饭。",
-    })),
-  ),
-);
-
-const cookingMenuMains = [
-  "鲈鱼", "鳕鱼", "鲳鱼", "鸡胸肉", "去皮鸡腿", "瘦牛肉", "瘦肉片",
-  "鲜虾仁", "无刺鱼片", "嫩豆腐", "老豆腐", "鸡蛋", "瘦肉末", "鸡肉丸",
-  "牛肉丸", "冬菇鸡肉", "番茄鸡蛋", "玉米鸡肉", "山药肉饼", "海带豆腐",
-  "丝瓜鸡蛋", "南瓜鸡肉", "萝卜牛肉", "清蒸带子", "白灼鱿鱼", "三文鱼",
-  "猪肝", "香菇鸡肉", "莲藕瘦肉", "白玉菇豆腐", "西兰花虾仁", "菜心牛肉",
-  "娃娃菜鱼片", "花椰菜鸡蛋", "芦笋鸡肉",
-] as const;
-
-const cookingMenuSides = [
-  "菜心", "西兰花", "生菜", "小白菜", "娃娃菜", "菠菜", "油麦菜", "芦笋",
-  "西葫芦", "花椰菜", "冬瓜", "丝瓜", "南瓜", "胡萝卜", "白萝卜", "山药",
-  "玉米", "香菇", "白玉菇", "番茄", "菜花", "茄子", "莲藕", "海带",
-  "大白菜", "苋菜", "番薯叶", "芥蓝", "荷兰豆", "秋葵", "苦瓜", "黄瓜",
-  "洋葱", "土豆", "红薯", "紫薯", "豆苗", "芹菜", "西芹", "小油菜",
-] as const;
-
-cookMeals.push(
-  ...cookingMenuMains.flatMap((main, mainIndex) =>
-    cookingMenuSides.flatMap((side, sideIndex) => {
-      if (!isCompatibleCookingPair(main, side)) return [];
-      const method = getCookingMethod(main, side, mainIndex + sideIndex);
-      const pairingLabel = getPairingLabel(main, side);
-      return {
-        id: `cook-expanded-${mainIndex + 1}-${sideIndex + 1}`,
-        mode: "cook" as const,
-        method,
-        name: getCookRecipeName(method, main, side),
-        subtitle: `${pairingLabel}，清淡也有变化`,
-        reason: "按食材口感和常见家常做法筛选搭配；以蒸、煮或空气炸锅减少用油，适合日常在家开饭。",
-        tags: [method, pairingLabel, "少油", "不辣"],
-        time: method === "煮" ? "25 分钟" : "20 分钟",
-        ingredients: [main, side, "姜", "米饭"],
-        steps: getDetailedCookingSteps(main, side, method),
-      };
-    }),
-  ),
-);
-
 const commonDeliveryMeals: Array<[string, string, string, string]> = [
   ["螺蛳粉", "粉面", "经典街头味，偶尔换换口味", "不要辣油和酸笋，腐竹、花生另装，汤底少盐。"],
   ["烧烤拼盘配饭", "烧烤套餐", "肉菜都有，适合想吃点香口的日子", "选鸡肉、鱼豆腐和蔬菜，少刷油，不要辣椒和甜辣酱。"],
@@ -892,52 +757,6 @@ deliveryMeals.push(
     format,
     orderExtra,
   })),
-);
-
-const deliveryExpandedStyles = ["少油清炒", "姜葱快炒", "菌菇小炒", "家常小炒", "时蔬小炒"] as const;
-
-deliveryMeals.push(
-  ...deliveryExpandedStyles.flatMap((style, styleIndex) =>
-    deliveryMenuMains.flatMap((main, mainIndex) =>
-      deliveryMenuSides.map((side, sideIndex) => ({
-        id: `delivery-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
-        mode: "delivery" as const,
-        name: getDeliveryRecipeName(style, main, side),
-        subtitle: "常见小炒，也能按口味轻松备注",
-        reason: "用不同的小炒搭配扩展外卖选择，主菜、时蔬和米饭组成完整一餐。",
-        tags: ["外卖小炒", "少油", "不辣"],
-        time: "30 分钟",
-        format: "小炒套餐",
-        orderExtra: "少油少盐快炒，不要辣椒，酱汁少放，配白米饭。",
-      })),
-    ),
-  ),
-);
-
-const cookingExpandedStyles = ["姜葱", "香草", "菌菇"] as const;
-
-cookMeals.push(
-  ...cookingExpandedStyles.flatMap((style, styleIndex) =>
-    cookingMenuMains.flatMap((main, mainIndex) =>
-      cookingMenuSides.flatMap((side, sideIndex) => {
-        if (!isCompatibleCookingPair(main, side)) return [];
-        const method = getCookingMethod(main, side, styleIndex + mainIndex + sideIndex);
-        const pairingLabel = getPairingLabel(main, side);
-        return {
-          id: `cook-large-${styleIndex + 1}-${mainIndex + 1}-${sideIndex + 1}`,
-          mode: "cook" as const,
-          method,
-        name: getCookRecipeName(method, main, side, style),
-          subtitle: `${pairingLabel}，换个做法就有新选择`,
-          reason: "按食材口感和常见家常做法筛选搭配；用姜葱、香草或菌菇增加香气，保持少油不辣。",
-          tags: [method, style, pairingLabel, "少油"],
-          time: method === "煮" ? "25 分钟" : "20 分钟",
-          ingredients: [main, side, style, "米饭"],
-          steps: getDetailedCookingSteps(main, side, method, style),
-        };
-      }),
-    ),
-  ),
 );
 
 export function pickMeal(
