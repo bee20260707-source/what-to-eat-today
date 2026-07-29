@@ -393,7 +393,7 @@ export default function Home() {
               <div className="result-kicker">
                 <span>{meal.mode === "delivery" ? "点外卖" : "自己做"}</span>
                 <p>
-                  <span aria-hidden="true">◷</span>
+                  <span className="meal-time-icon" aria-hidden="true" />
                   约 {meal.time}
                 </p>
               </div>
@@ -416,7 +416,7 @@ export default function Home() {
                 >
                   <summary>
                     <strong>单份营养估算</strong>
-                    <span>点击展开</span>
+                    <span className="details-action">点击展开</span>
                   </summary>
                   <div className="nutrition-content">
                     <div className="nutrition-row">
