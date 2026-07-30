@@ -35,8 +35,8 @@ async function loadDeliveryPlatformsModule() {
   return import(`data:text/javascript;base64,${Buffer.from(platformOutput).toString("base64")}`);
 }
 
-test("prepares complete, platform-neutral delivery copy", async () => {
-  const [{ deliveryMeals }, { DELIVERY_PLATFORMS, getDeliveryOrderText }] = await Promise.all([
+test("prepares delivery copy and platform search links", async () => {
+  const [{ deliveryMeals }, { DELIVERY_PLATFORMS, getDeliveryOrderText, getDeliverySearchUrl, isMobileUserAgent }] = await Promise.all([
     loadMenuModule(),
     loadDeliveryPlatformsModule(),
   ]);
@@ -46,7 +46,16 @@ test("prepares complete, platform-neutral delivery copy", async () => {
   assert.match(orderText, new RegExp(deliveryMeals[0].name));
   assert.match(orderText, new RegExp(deliveryMeals[0].format));
   assert.match(orderText, /下单备注：少油少盐，酱汁分开，不要辣/);
-  assert.ok(DELIVERY_PLATFORMS.every((platform) => !platform.officialLaunchUrl));
+  assert.equal(
+    getDeliverySearchUrl(DELIVERY_PLATFORMS[0], "鱼香肉丝饭"),
+    "https://waimai.meituan.com/?keyword=%E9%B1%BC%E9%A6%99%E8%82%89%E4%B8%9D%E9%A5%AD",
+  );
+  assert.equal(
+    getDeliverySearchUrl(DELIVERY_PLATFORMS[1], "鱼香肉丝饭"),
+    "https://www.ele.me/waimai/search?keyword=%E9%B1%BC%E9%A6%99%E8%82%89%E4%B8%9D%E9%A5%AD",
+  );
+  assert.equal(isMobileUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"), true);
+  assert.equal(isMobileUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"), false);
 });
 
 test("contains a curated set of delivery and cooking choices", async () => {

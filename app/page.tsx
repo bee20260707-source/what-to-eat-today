@@ -18,6 +18,8 @@ import {
 import {
   DELIVERY_PLATFORMS,
   getDeliveryOrderText,
+  getDeliverySearchUrl,
+  isMobileUserAgent,
   type DeliveryPlatform,
 } from "./delivery-platforms";
 
@@ -196,12 +198,14 @@ export default function Home() {
       return;
     }
 
-    if (platform.officialLaunchUrl) {
-      window.location.assign(platform.officialLaunchUrl);
+    const searchUrl = getDeliverySearchUrl(platform, meal.name);
+    if (isMobileUserAgent(navigator.userAgent)) {
+      window.location.assign(searchUrl);
       return;
     }
 
-    setDeliveryStatus(`已复制菜名和备注。${platform.guide}`);
+    window.open(searchUrl, "_blank", "noopener,noreferrer");
+    setDeliveryStatus(`已复制菜名和备注，已打开${platform.name}搜索。`);
   }
 
   return (
